@@ -10,14 +10,14 @@
 <script type="module" src="js/estimacion.js"></script>
 </head>
 <body>
-<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="estimacion.html" aria-current="page">Estimación</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código y guías</a></nav>
+<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="estimacion.html" aria-current="page">Estimación</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código</a></nav>
 <main class="lab">
   <header class="lab-cabeza">
     <h1>Nadie le dice al satélite dónde apunta</h1>
-    <p>Tiene que deducirlo de sensores que se equivocan. Aquí el control solo ve esa deducción, igual que en vuelo. Elige un experimento y mira la diana.</p>
+    <p>Tiene que deducirlo de sensores que se equivocan. Aquí el control solo ve esa deducción, igual que en vuelo. Elige un experimento, responde antes de mirar y después reproduce el vuelo.</p>
     <fieldset class="casos" aria-label="Experimento"></fieldset>
   </header>
-  <p id="pregunta" style="max-width:48rem"></p>
+  <div id="pregunta"></div>
   <section class="trio" aria-label="Simulación">
     <div class="visor"><div class="lectura"></div></div>
     <div class="diana"><svg id="diana" viewBox="-110 -110 220 220" role="img" aria-label="Diana de apuntamiento de la cámara"></svg><p id="diana-texto"></p></div>
@@ -25,6 +25,7 @@
       <div class="repro"><button class="boton lleno" id="play" type="button">Reproducir</button><label class="control"><span>Tiempo</span><output id="reloj"></output><input type="range" id="tiempo" min="0" value="0"></label></div>
       <ul class="senales" id="senales" aria-label="Sensores activos"></ul>
       <div class="parametros" id="parametros"></div>
+      <p><button class="boton" id="original" type="button">Valores originales</button></p>
       <p id="resultado" role="status"></p>
     </div>
   </section>
@@ -50,7 +51,16 @@
       <li><h3>Multiplicar, no sumar</h3><p>El error se estima como tres ángulos pequeños y luego se incorpora girando el cuaternión. Sumar cuatro componentes rompería la norma y volvería singular la covarianza.</p><span class="mate-bloque"><i>q̂</i> ← <i>δq</i>(<i>δϑ</i>) ⊗ <i>q̂</i></span></li>
     </ol>
     <p style="max-width:48rem">En Markley y Crassidis: capítulo 4 para los sensores, 5 para TRIAD y el método q, y 6 para el filtro. En el repositorio: <code>mekf.m</code>, <code>estimador.m</code> y el modelo <code>adcs_completo.slx</code>.</p>
-    <pre><code id="codigo"></code></pre>
+    <details><summary>Qué significa cada palabra</summary>
+      <dl class="glosario">
+        <dt>Sesgo</dt><dd>Velocidad que el giróscopo marca aunque el satélite esté quieto. Cambia lentamente.</dd>
+        <dt>σ, desviación estándar</dt><dd>Tamaño típico de un error. Con errores normales, el 68 % cae dentro de ±σ y el 99,7 % dentro de ±3σ.</dd>
+        <dt>Covarianza, <i>P</i></dt><dd>Tabla con la incertidumbre de cada estado y con cómo se relacionan. Así el filtro deduce el sesgo a partir de errores de actitud.</dd>
+        <dt>Residuo</dt><dd>Diferencia entre lo que un sensor midió y lo que el filtro esperaba que midiera.</dd>
+        <dt>NEES</dt><dd>Error al cuadrado, medido en unidades de la incertidumbre declarada. Con seis estados y un filtro honesto, promedia 6.</dd>
+      </dl></details>
+    <h3>Repetirlo en Simulink</h3><p>Este código corre el experimento de arriba, con tus parámetros.</p>
+    <pre><code id="codigo"></code></pre><p><button class="boton" id="copiar" type="button">Copiar código</button></p>
   </section>
 </main>
 </body>

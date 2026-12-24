@@ -32,7 +32,7 @@ var, .i, .j, .k { font-style: italic; }
 code { font: .9em/1.5 Consolas, 'Cascadia Mono', monospace; }
 pre { margin: 0; padding: .9rem 1rem; background: var(--tinta); color: #eaf0fa; border-radius: 6px; overflow-x: auto; }
 
-.barra { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; align-items: baseline; padding: .9rem clamp(1rem, 3vw, 2.5rem); }
+.barra { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; align-items: baseline; padding: .9rem clamp(1rem, 3vw, 2.5rem); }
 .barra strong { margin-right: auto; font-size: 1.1rem; }
 .barra a { color: var(--tinta); text-decoration: none; padding: .2rem 0; }
 .barra a:hover, .barra a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; }
@@ -142,8 +142,11 @@ summary { cursor: pointer; }
 .diana { display: grid; gap: .5rem; }
 .diana svg { display: block; width: 100%; max-height: 26rem; background: var(--escena); border-radius: 6px; }
 .diana text { font: 13px 'Familjen Grotesk', sans-serif; fill: var(--tinta-2); }
-.senales { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; list-style: none; padding: 0; margin: 0; }
-.senales .sin { color: var(--tinta-2); text-decoration: line-through; }
+.senales { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .3rem 1rem; list-style: none; padding: 0; margin: 0; }
+.senales li { display: flex; gap: .5rem; align-items: center; }
+.senales li::before { content: ''; flex: none; width: .7rem; height: .7rem; border-radius: 50%; background: var(--y); border: 2px solid var(--y); }
+.senales .sin { color: var(--tinta-2); }
+.senales .sin::before { background: none; border-color: var(--tinta-2); }
 .parametros select { width: 100%; padding: .5rem; margin-top: .3rem; background: var(--escena); border: 1.5px solid var(--tinta); border-radius: 6px; }
 .ciclo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem; max-width: 62rem; list-style: none; counter-reset: c; padding: 0; margin: 0; }
 .ciclo li { display: grid; gap: .6rem; align-content: start; counter-increment: c; min-width: 0; }
@@ -151,3 +154,29 @@ summary { cursor: pointer; }
 @media (max-width: 1080px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio .lado { grid-column: 1 / -1; } }
 @media (max-width: 700px) { .trio { grid-template-columns: minmax(0, 1fr); } .trio .visor { height: 44vh; } }
 #mc-grafico { max-width: 44rem; }
+
+/* ---- Avance, retos y comparación ---- */
+.acciones, .comparar { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+.progreso { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem 1rem; padding: .7rem 0; background: var(--fondo); border-bottom: 1px solid var(--linea); }
+.progreso ol { display: flex; gap: .4rem; list-style: none; margin: 0; padding: 0; }
+.progreso a { display: grid; place-items: center; width: 2rem; height: 2rem; border: 1.5px solid var(--linea); border-radius: 50%; color: var(--tinta); text-decoration: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.progreso a:hover { border-color: var(--tinta); }
+.progreso a.lista { background: var(--y-t); border-color: var(--y-t); color: #fff; }
+.progreso a[aria-current] { outline: 2px solid var(--tinta); outline-offset: 2px; }
+.lab h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); }
+.lab .mision { max-width: 48rem; }
+.lab .mision .opciones button { padding: .4rem 1rem; }
+.lab .mision .estado:empty { display: none; }
+.lab-cabeza { max-width: none; }
+.lab-cabeza > p { max-width: 48rem; }
+#resultado { background: var(--escena); border-radius: 6px; padding: .8rem 1rem; }
+.glosario { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); gap: .6rem 1.5rem; max-width: 52rem; margin: 1rem 0 0; }
+.glosario dt { font-weight: 600; }
+.glosario dd { margin: 0; }
+@media (max-width: 860px) { .progreso { position: static; } }
+@media (max-width: 700px) {
+  .barra { gap: .2rem .9rem; justify-content: space-between; font-size: .98rem; }
+  .barra strong { flex-basis: 100%; }
+  .glosario { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+  .glosario dd { margin-bottom: .7rem; }
+}

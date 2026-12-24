@@ -79,3 +79,17 @@ test('sin estimar el sesgo queda un error de apuntamiento de 2·kd·β/kp', () =
   const m = correr().slice(-200);
   assert.ok(rms(m.map((x) => x.apuntamiento)) < 0.02 * GRADO);
 });
+test('NEES finito cuando el giróscopo no tiene sesgo', () => {
+  const f = correr({ duracion: 5, sensores: { ...adcs.sensores, sesgoInicialGrados: 0 } });
+  assert.ok(f.every((x) => Number.isFinite(E.nees(x))));
+});
+test('sin Sol en t = 0 avisa en vez de inventar una actitud', () => {
+  assert.throws(() => correr({ duracion: 5, eclipseDesde: 0, eclipseHasta: 9 }), RangeError);
+});
+test('la mira de la cámara es exacta también en giros grandes', () => {
+  const r = (e, g) => E.miraCamara(Q.desdeEjeAngulo(e, g * GRADO), [0, 0, 0, 1]);
+  assert.ok(Math.abs(r([1, 1, 1], 120).angulo - 90 * GRADO) < 1e-12);
+  assert.ok(r([0, 0, 1], 70).angulo < 1e-12); // girar sobre su eje no mueve la mira
+  const m = r([0, 1, 0], 1); // giro positivo en y: la cámara se va hacia +x
+  assert.ok(Math.abs(m.angulo - GRADO) < 1e-12 && m.direccion[0] > 0.999);
+});

@@ -1,5 +1,6 @@
 function S = simular_adcs(P)
 %SIMULAR_ADCS Lazo completo en MATLAB puro: planta continua y software a 1/P.Ts Hz.
+revisar_adcs(P);
 N = round(P.duracion/P.Ts); sub = round(P.Ts/P.paso);
 x = [P.q0; P.w0; zeros(6,1)];            % q, w, h, integral de w
 beta = zeros(3,1); qE = [0;0;0;1]; bE = zeros(3,1); C = eye(6); qT = qE; qQ = qE;

@@ -4,6 +4,7 @@ import { COLOR, T, Visor } from './escena3d.js';
 import { cuaternionHTML, GRADO, num, sig, vec } from './formato.js';
 import { Grafico } from './grafico.js';
 import { BLOQUES, dibujarDiagrama } from './diagrama.js';
+import { copiar } from './apuesta.js';
 
 const $ = (s) => document.querySelector(s);
 const { satelite, orbita, escenarios } = await (await fetch('escenarios.json')).json();
@@ -45,6 +46,27 @@ const CASOS = {
   },
 };
 
+// Retos: se comprueban con la simulación que está en pantalla.
+const RETOS = {
+  libre: { texto: 'Encuentra un eje en que el satélite no se dé vuelta.', pista: 'Prueba el eje de inercia mayor o el de inercia menor.', ok: (r) => !r.vuelta,
+    logro: 'Los ejes de inercia mayor y menor son estables; el intermedio, no. Con pérdidas internas de energía, en la práctica solo sobrevive el mayor.' },
+  frenado: { texto: 'Baja de 10 a 0,5 °/s en menos de 45 minutos, sin agrandar el dipolo.', pista: 'Con k baja, el dipolo deja de saturarse muy pronto y el frenado final se vuelve lento.', ok: (r, v) => v.w >= 10 && v.m <= 0.2 && r.lento < 2700,
+    logro: 'Una k mayor aprovecha todo el dipolo durante más tiempo. Pero subirla mucho más ya no ayuda: el límite pasa a ser la dirección del campo.' },
+  maniobra: { texto: 'Con ruedas de solo 0,5 mN·m, queda a menos de 1° en menos de 40 s.', pista: 'Si subes kp sin subir kd, el satélite se pasa. Prueba kd entre 55 y 65.', ok: (r, v) => v.L <= 0.5 && r.llegada < 40,
+    logro: 'Con el torque limitado, lo que decide es cuándo empezar a frenar, y eso lo fija la razón entre kd y kp.' },
+  nadir: { texto: 'Haz que el período dure al menos 20 minutos más que lo que predice la teoría de oscilaciones pequeñas.', pista: 'Aumenta el desvío inicial.', ok: (r) => r.periodo > r.teoria + 1200,
+    logro: 'Es lo mismo que en un péndulo: la fórmula lineal solo vale para ángulos pequeños.' },
+};
+let ganados;
+try { ganados = new Set(JSON.parse(localStorage.getItem('retos') ?? '[]')); } catch { ganados = new Set(); }
+function reto(r) {
+  const x = RETOS[id], nuevo = x.ok(r, valores[id]);
+  if (nuevo && !ganados.has(id)) { ganados.add(id); try { localStorage.setItem('retos', JSON.stringify([...ganados])); } catch { /* no se recuerda */ } }
+  const listo = ganados.has(id);
+  $('#reto').classList.toggle('lista', listo);
+  $('#reto').innerHTML = `<p><strong>Reto.</strong> ${x.texto}</p>${listo ? `<p class="estado">${nuevo ? 'Lo lograste.' : 'Ya lo resolviste.'}</p><p>${x.logro}</p>` : `<details><summary>Dame una pista</summary><p>${x.pista}</p></details>`}`;
+}
+
 // ---- Escena -----------------------------------------------------------------
 const visor = new Visor($('.visor'));
 const marco = new T.Group(); visor.escena.add(marco);
@@ -56,7 +78,7 @@ const rotFlecha = visor.rotulo(visor.escena, '', [0, 0, 0], 'r');
 visor.mirar([4.6, -5, 3]);
 
 // ---- Estado -----------------------------------------------------------------
-let id = 'maniobra', sim, sat, serie, indice = 0, bloque = 'controlador', graficos = [];
+let id = 'maniobra', sim, sat, serie, fijada = null, curvas, indice = 0, bloque = 'controlador', graficos = [];
 const valores = Object.fromEntries(Object.entries(CASOS).map(([k, c]) => [k, Object.fromEntries(c.parametros.map((p) => [p.id, p.valor]))]));
 const LATERAL = {
   libre: { titulo: 'Momento angular del cuerpo', unidad: 'N·m·s', series: EJES, f: (d) => d.w.map((w, i) => sat.J[i] * w) },
@@ -80,33 +102,50 @@ function calcular() {
   $('#tiempo').max = serie.t.length - 1;
   indice = Math.min(indice, serie.t.length - 1);
   const lat = LATERAL[id], micro = id === 'maniobra' ? 1e3 : 1e6;
-  graficos[0].datos(serie.t, [0, 1, 2].map((i) => serie.d.map((d) => d.w[i] / GRADO)));
   const v = serie.d.map(lat.f);
-  graficos[1].datos(serie.t, lat.series.map((_, n) => v.map((x) => x[n])));
-  graficos[2].datos(serie.t, [0, 1, 2].map((i) => serie.d.map((d) => (d.externo[i] + d.rueda[i]) * micro)));
+  curvas = [
+    [0, 1, 2].map((i) => serie.d.map((d) => d.w[i] / GRADO)),
+    lat.series.map((_, n) => v.map((x) => x[n])),
+    [0, 1, 2].map((i) => serie.d.map((d) => (d.externo[i] + d.rueda[i]) * micro)),
+  ];
+  trazar();
   resumen();
   codigo();
   mostrar();
 }
 
+function trazar() {
+  graficos.forEach((g, n) => g.datos(serie.t, curvas[n], { fijada: fijada && { t: fijada.t, valores: fijada.curvas[n] } }));
+  $('#fijar').textContent = fijada ? 'Dejar de comparar' : 'Fijar para comparar';
+  $('#fijar-texto').textContent = fijada ? `La línea punteada es la simulación fijada. ${fijada.texto}` : 'Fija esta simulación, cambia un parámetro y verás las dos a la vez.';
+}
+
 function resumen() {
-  const D = serie.d, ini = D[0], fin = D.at(-1);
+  const D = serie.d, ini = D[0], fin = D.at(-1), r = {};
   let texto;
   if (id === 'libre') {
-    const v = valores.libre.eje, vuelta = D.some((d) => d.w[v] < 0);
+    const v = valores.libre.eje, vuelta = r.vuelta = D.some((d) => d.w[v] < 0);
     texto = vuelta ? 'El eje se da vuelta una y otra vez, sin ningún torque: es el efecto Dzhanibekov.' : 'El giro es estable: el eje solo se bambolea un poco.';
   } else if (id === 'frenado') {
     texto = `En ${num(serie.t.at(-1) / 3600, 1)} h la velocidad bajó de ${num(norma(ini.w) / GRADO, 1)} a ${num(norma(fin.w) / GRADO, 2)} °/s.`;
+    const u = D.findLastIndex((d) => norma(d.w) > 0.5 * GRADO);
+    r.lento = u === D.length - 1 ? Infinity : serie.t[u + 1];
+    texto += r.lento < Infinity ? ` Bajó de 0,5 °/s a los ${num(r.lento / 60, 0)} min.` : ' No alcanzó a bajar de 0,5 °/s.';
   } else if (id === 'maniobra') {
     let ultimo = -1, giro = 0;
     D.forEach((d, i) => { if (d.errorAngulo > GRADO) ultimo = i; if (i) giro += norma(d.w) * (serie.t[i] - serie.t[i - 1]) / GRADO; });
-    texto = (ultimo === D.length - 1 ? 'No alcanza a quedar a menos de 1° del objetivo.' : `Queda a menos de 1° del objetivo en ${num(serie.t[ultimo + 1], 0)} s.`) + ` En total giró ${num(giro, 0)}°.`;
+    r.llegada = ultimo === D.length - 1 ? Infinity : serie.t[ultimo + 1];
+    texto = (ultimo === D.length - 1 ? 'No alcanza a quedar a menos de 1° del objetivo.' : `Queda a menos de 1° del objetivo en ${num(r.llegada, 1)} s.`) + ` En total giró ${num(giro, 0)}°.`;
     if (D.some((d) => Math.max(...d.h.map(Math.abs)) >= sat.momentoMaxRueda)) texto += ' Una rueda llegó a su velocidad máxima.';
   } else {
     const n = ambiente(0, orbita).n, P = (2 * Math.PI) / (n * Math.sqrt((3 * (Jx - Jz)) / Jy));
-    texto = `Para oscilaciones pequeñas la teoría predice un período de ${num(P / 60, 1)} min. Si aumentas el desvío, el período se alarga.`;
+    const c = curvas[1][1], cruces = [];
+    for (let i = 1; i < c.length; i++) if (c[i - 1] * c[i] < 0) cruces.push(serie.t[i - 1] + (serie.t[i] - serie.t[i - 1]) * c[i - 1] / (c[i - 1] - c[i]));
+    r.teoria = P; r.periodo = cruces.length > 1 ? (2 * (cruces.at(-1) - cruces[0])) / (cruces.length - 1) : 0;
+    texto = `Para oscilaciones pequeñas la teoría predice un período de ${num(P / 60, 1)} min.${r.periodo ? ` El de esta simulación es de ${num(r.periodo / 60, 1)} min.` : ''}`;
   }
   $('#resultado').textContent = texto;
+  reto(r);
 
   const h0 = ini.Hinercial, dH = Math.max(...D.map((d) => norma(resta(d.Hinercial, h0))));
   const dq = Math.max(...D.map((d) => Math.abs(norma(d.q) - 1)));
@@ -166,7 +205,7 @@ function detalle() {
 
 // ---- Construcción de la interfaz --------------------------------------------
 $('.casos').innerHTML = Object.keys(CASOS).map((k) => `<label><input type="radio" name="caso" value="${k}" ${k === id ? 'checked' : ''}><span>${escenarios[k].nombre}</span></label>`).join('');
-$('.casos').onchange = (e) => { id = e.target.value; indice = 0; pausar(); montar(); };
+$('.casos').onchange = (e) => { id = e.target.value; indice = 0; fijada = null; pausar(); montar(); };
 
 function montar() {
   $('#descripcion').textContent = CASOS[id].texto;
@@ -190,7 +229,7 @@ function montar() {
     caja.append(l);
   }
   $('#graficos').replaceChildren();
-  const alElegir = (f) => { pausar(); indice = Math.round(f * (serie.t.length - 1)); mostrar(); };
+  const alElegir = (f, pasando) => { if (pasando && andando) return; pausar(); indice = Math.round(f * (serie.t.length - 1)); mostrar(); };
   graficos = [
     new Grafico($('#graficos'), { titulo: 'Velocidad angular', unidad: '°/s', series: EJES, alElegir }),
     new Grafico($('#graficos'), { ...LATERAL[id], alElegir }),
@@ -215,10 +254,8 @@ $('#play').onclick = () => {
   andando = requestAnimationFrame(cuadro);
 };
 $('#tiempo').oninput = (e) => { pausar(); indice = e.target.valueAsNumber; mostrar(); };
-$('#copiar').onclick = async (e) => {
-  try { await navigator.clipboard.writeText($('#codigo').textContent); e.target.textContent = 'Copiado'; }
-  catch { getSelection().selectAllChildren($('#codigo')); e.target.textContent = 'Seleccionado: usa Ctrl+C'; }
-  setTimeout(() => { e.target.textContent = 'Copiar código'; }, 1800);
-};
+$('#copiar').onclick = (e) => copiar(e.target, $('#codigo'));
+$('#fijar').onclick = () => { fijada = fijada ? null : { t: serie.t, curvas, texto: $('#resultado').textContent }; trazar(); mostrar(); };
+$('#original').onclick = () => { for (const p of CASOS[id].parametros) valores[id][p.id] = p.valor; montar(); };
 detalle();
 montar();

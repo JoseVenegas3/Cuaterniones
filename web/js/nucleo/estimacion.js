@@ -144,10 +144,17 @@ export const errorActitud = (real, estimada) => {
   return n < 1e-15 ? [0, 0, 0] : escalar((2 * Math.atan2(n, Math.abs(d[3])) * (d[3] < 0 ? -1 : 1)) / n, d.slice(0, 3));
 };
 
+/** Hacia dónde mira la cámara (+z del cuerpo) respecto de la referencia: desvío exacto y dirección en x, y. */
+export function miraCamara(q, qRef) {
+  const [x, y, z] = matrizActitud(error(q, qRef))[2], r = Math.hypot(x, y);
+  return { angulo: Math.atan2(r, z), direccion: r < 1e-15 ? [0, 0] : [x / r, y / r] };
+}
+
 // ---- Lazo completo ---------------------------------------------------------------
 /** Planta continua (RK4) + sensores, estimador y control muestreados cada Ts. */
 export function simularADCS(cfg, sat, orb, ruido) {
   const { Ts } = cfg, N = Math.round(cfg.duracion / Ts), s = cfg.sensores;
+  if (cfg.eclipseDesde <= 0 && cfg.eclipseHasta > 0) throw new RangeError('El eclipse no puede empezar en t = 0: sin Sol no hay actitud inicial');
   ruido ??= generarRuido(N + 1, cfg.semilla);
   const planta = { modo: RUEDAS, gradiente: 1, kp: cfg.kp, kd: cfg.kd, k: 0, caminoCorto: 1, qRef: unitario(cfg.qRef) };
   const sol = unitario(cfg.sol), sSol = s.solSigmaGrados * GRADO, sEst = s.estrellasSigmaSegundos.map((x) => x * SEGUNDO);
@@ -225,11 +232,13 @@ function rk4(f, t, x, dt) {
 export function nees(fila) {
   const e = [...fila.eMekf, ...resta(fila.beta, fila.betaMekf)];
   const M = fila.P.map((f, i) => [...f, e[i]]);
-  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) { // P es definida positiva: no hace falta pivotear
+  // P es definida positiva: no hace falta pivotear. Un estado con varianza cero (sesgo conocido) no aporta.
+  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
+    if (M[i][i] === 0) continue;
     const k = M[j][i] / M[i][i];
     for (let c = i; c < 7; c++) M[j][c] -= k * M[i][c];
   }
   const y = Array(6);
-  for (let i = 5; i >= 0; i--) { let v = M[i][6]; for (let c = i + 1; c < 6; c++) v -= M[i][c] * y[c]; y[i] = v / M[i][i]; }
+  for (let i = 5; i >= 0; i--) { let v = M[i][6]; for (let c = i + 1; c < 6; c++) v -= M[i][c] * y[c]; y[i] = M[i][i] === 0 ? 0 : v / M[i][i]; }
   return punto(e, y);
 }

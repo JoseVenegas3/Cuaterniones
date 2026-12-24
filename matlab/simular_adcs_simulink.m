@@ -1,5 +1,6 @@
 function S = simular_adcs_simulink(P)
 %SIMULAR_ADCS_SIMULINK Corre adcs_completo.slx. Devuelve lo mismo que simular_adcs.
+revisar_adcs(P);
 m = 'adcs_completo'; load_system(m);
 in = Simulink.SimulationInput(m); in = in.setVariable('P', P);
 L = sim(in).logsout;

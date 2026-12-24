@@ -60,7 +60,7 @@ Coincidir no basta en un filtro, porque tres copias pueden compartir un error. P
 - El error del método q, medido en 4000 casos, tiene la covarianza que predice la teoría.
 - En 60 vuelos simulados, el NEES promedio del filtro es compatible con 6, su valor teórico, con y sin rastreador de estrellas. Un filtro mal ajustado a propósito no pasa.
 
-| Fuente de actitud del control | Error de apuntamiento, 400 a 600 s |
+| Fuente de actitud del control | Error de actitud en los tres ejes, 400 a 600 s |
 |---|---|
 | TRIAD o método q | 2,7° |
 | MEKF sin rastreador de estrellas | 0,031° |

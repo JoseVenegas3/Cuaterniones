@@ -10,7 +10,7 @@
 <script type="module" src="js/laboratorio.js"></script>
 </head>
 <body>
-<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html" aria-current="page">Laboratorio</a><a href="estimacion.html">Estimación</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código y guías</a></nav>
+<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html" aria-current="page">Laboratorio</a><a href="estimacion.html">Estimación</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código</a></nav>
 <main class="lab">
   <header class="lab-cabeza">
     <h1>Laboratorio de actitud</h1>
@@ -24,9 +24,13 @@
       <div class="parametros" id="parametros"></div>
       <div class="repro"><button class="boton lleno" id="play" type="button">Reproducir</button><label class="control"><span>Tiempo</span><output id="reloj"></output><input type="range" id="tiempo" min="0" max="1000" value="0"></label></div>
       <p id="resultado" role="status"></p>
+      <div class="mision" id="reto"></div>
     </div>
   </section>
-  <section class="graficos" id="graficos" aria-label="Gráficos"></section>
+  <section style="display:grid;gap:1.2rem" aria-label="Gráficos">
+    <div class="comparar"><button class="boton" id="fijar" type="button">Fijar para comparar</button><button class="boton" id="original" type="button">Valores originales</button><p id="fijar-texto" role="status"></p></div>
+    <div class="graficos" id="graficos"></div>
+  </section>
   <section aria-labelledby="t-diagrama" style="display:grid;gap:1rem">
     <h2 id="t-diagrama">El lazo, bloque por bloque</h2>
     <p>Los valores bajo cada señal corresponden al instante elegido arriba. Abre un bloque para ver su ecuación y su equivalente en Simulink.</p>
@@ -38,6 +42,7 @@
     <section aria-labelledby="t-inv"><h2 id="t-inv">¿Le creemos al simulador?</h2><p>Estas magnitudes vigilan la simulación completa. Si una que debe conservarse deriva, el error está en el cálculo y no en la física.</p><div class="desplaza"><table id="invariantes"></table></div>
       <h3>Repetirlo en Simulink</h3><p>Este código corre el mismo caso, con tus parámetros, en el modelo del repositorio.</p><pre><code id="codigo"></code></pre><p><button class="boton" id="copiar" type="button">Copiar código</button></p></section>
   </div>
+  <p>El control de esta página conoce la actitud exacta. <a href="estimacion.html">Mira qué pasa cuando tiene que deducirla con sensores.</a></p>
 </main>
 </body>
 </html>

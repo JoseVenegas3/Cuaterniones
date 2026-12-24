@@ -13,5 +13,5 @@ for (const [k, c] of Object.entries(casos)) {
   const f = simularADCS({ ...D.adcs, ...c }, D.satelite, D.orbita);
   const r = (g, a, b) => Math.sqrt(f.slice(a, b).reduce((s, x) => s + g(x) ** 2, 0) / (b - a)).toFixed(4);
   console.log(k.padEnd(42), 'RMS 400-600 s [°]: TRIAD', r((x) => n(x.eTriad), 800, 1200), ' q', r((x) => n(x.eQ), 800, 1200), ' MEKF', r((x) => n(x.eMekf), 800, 1200),
-    ' apuntamiento', r((x) => x.apuntamiento * 57.29578, 800, 1200), '| en 300-495 s: MEKF', r((x) => n(x.eMekf), 600, 990), ' apuntamiento', r((x) => x.apuntamiento * 57.29578, 600, 990));
+    ' actitud del satélite', r((x) => x.apuntamiento * 57.29578, 800, 1200), '| en 300-495 s: MEKF', r((x) => n(x.eMekf), 600, 990), ' actitud del satélite', r((x) => x.apuntamiento * 57.29578, 600, 990));
 }

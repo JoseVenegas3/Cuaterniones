@@ -38,7 +38,7 @@ function escenaSatelite({ conSol }) {
   let sol, rotSol;
   if (conSol) { sol = visor.flecha(g, COLOR.tinta, 0.035); rotSol = visor.rotulo(g, 'Sol', [0, 0, 0]); sol.apuntar([2.05, 0, 0]); rotSol.pos = [2.2, 0, 0.28]; }
   return {
-    g, camara: conSol ? [2.6, -6.4, 2.6] : [4.6, -5, 3],
+    g, camara: conSol ? [2.9, -7.2, 2.9] : [4.6, -5, 3],
     pintar() {
       const e = conSol ? [0, 1, 0] : eje(), ang = conSol ? S.sol : S.theta;
       const q = desdeEjeAngulo(e, ang * GRADO);
@@ -196,12 +196,31 @@ const misiones = {
 };
 let hechas;
 try { hechas = new Set(JSON.parse(localStorage.getItem('misiones') ?? '[]')); } catch { hechas = new Set(); }
+// Avance: cada lección agrupa los pasos que la siguen hasta la próxima.
+const lecciones = [...document.querySelectorAll('.leccion')].map((l) => {
+  const ids = [];
+  for (let n = l.nextElementSibling; n && !n.matches('.leccion'); n = n.nextElementSibling) for (const m of n.querySelectorAll('.mision')) ids.push(m.dataset.mision ?? m.dataset.pregunta);
+  return { l, ids };
+});
+const progreso = document.querySelector('.progreso');
+progreso.innerHTML = `<ol>${lecciones.map(({ l }, i) => `<li><a href="#${l.id}" title="${l.querySelector('h2').textContent}">${i + 1}</a></li>`).join('')}</ol><span></span>`;
+function avance() {
+  const total = lecciones.flatMap((x) => x.ids), n = total.filter((x) => hechas.has(x)).length;
+  lecciones.forEach(({ l, ids }, i) => {
+    const a = progreso.querySelectorAll('a')[i], lista = ids.every((x) => hechas.has(x));
+    a.classList.toggle('lista', lista);
+    a.setAttribute('aria-label', `${l.querySelector('h2').textContent}${lista ? ', completa' : ''}`);
+  });
+  progreso.querySelector('span').textContent = n === total.length ? 'Todas las misiones resueltas' : `${n} de ${total.length} misiones`;
+}
 function completar(caja, id, texto) {
   caja.classList.add('lista');
   caja.querySelector('.estado').textContent = texto;
   caja.parentElement.querySelector('.hallazgo').hidden = false;
   caja.querySelector('.respuesta')?.remove();
+  for (const b of caja.querySelectorAll('[data-correcta]')) b.classList.add('bien');
   hechas.add(id);
+  avance();
   try { localStorage.setItem('misiones', JSON.stringify([...hechas])); } catch { /* sin almacenamiento: solo no se recuerda */ }
 }
 for (const caja of document.querySelectorAll('.mision')) {
@@ -218,10 +237,12 @@ for (const caja of document.querySelectorAll('.mision')) {
     caja.append(estado);
     const pregunta = caja.dataset.pregunta;
     for (const b of caja.querySelectorAll('.opciones button')) b.onclick = () => {
+      if (caja.classList.contains('lista')) return;
       const bien = 'correcta' in b.dataset;
       b.classList.add(bien ? 'bien' : 'mal');
       if (bien) completar(caja, pregunta, 'Correcto.'); else estado.textContent = b.dataset.pista;
     };
+    if (hechas.has(pregunta)) completar(caja, pregunta, 'Ya respondiste esta pregunta.');
   }
 }
 
@@ -255,6 +276,9 @@ function activar(paso) {
     visor.mirar(nueva.plana ? [0, -0.01, nueva.camara[2]] : nueva.camara);
     visor.orbita.enableRotate = !nueva.plana;
   }
+  let suya = null;
+  for (const x of lecciones) if (x.l.compareDocumentPosition(paso) & Node.DOCUMENT_POSITION_FOLLOWING) suya = x.l.id;
+  for (const a of progreso.querySelectorAll('a')) if (a.hash === `#${suya}`) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
   actualizar();
 }
 /** Tocar algo de un paso lo vuelve el activo, aunque la página no haya llegado a él. */
@@ -276,3 +300,19 @@ function elegir() {
 addEventListener('scroll', () => { if (!agendado) { agendado = true; requestAnimationFrame(elegir); } }, { passive: true });
 addEventListener('resize', elegir);
 elegir();
+// Quien ya empezó puede seguir donde quedó, o borrar su avance.
+avance();
+if (hechas.size) {
+  const caja = document.querySelector('.portada .acciones'), falta = [...document.querySelectorAll('.mision:not(.lista)')][0];
+  if (falta) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'boton lleno'; b.textContent = 'Seguir donde quedé';
+    b.onclick = () => falta.closest('.paso').scrollIntoView();
+    caja.querySelector('a').classList.remove('lleno');
+    caja.prepend(b);
+  }
+  const r = document.createElement('button');
+  r.type = 'button'; r.className = 'boton'; r.textContent = 'Borrar mi avance';
+  r.onclick = () => { try { localStorage.removeItem('misiones'); } catch { /* nada que borrar */ } scrollTo(0, 0); location.reload(); };
+  caja.append(r);
+}

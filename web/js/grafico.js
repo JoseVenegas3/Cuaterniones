@@ -25,19 +25,20 @@ export class Grafico {
     this.tabla.innerHTML = '<summary>Ver como tabla</summary><div class="desplaza"><table></table></div>';
     f.append(this.tabla);
     caja.append(f);
-    const mover = (e) => {
+    const mover = (e, pasando = false) => {
       const r = this.svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
-      alElegir(Math.max(0, Math.min(1, (x - M.i) / (W - M.i - M.d))));
+      alElegir(Math.max(0, Math.min(1, (x - M.i) / (W - M.i - M.d))), pasando);
     };
-    this.svg.addEventListener('pointerdown', mover);
-    this.svg.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mover(e); });
+    this.svg.addEventListener('pointerdown', (e) => mover(e));
+    this.svg.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mover(e, e.buttons === 0); });
   }
-  /** banda: semiancho simétrico en torno a cero.  tope: recorta la escala a ±tope. */
-  datos(t, valores, { banda, tope, sombra } = {}) {
+  /** banda: semiancho simétrico en torno a cero.  tope: recorta la escala a ±tope.
+   *  fijada: { t, valores } de otra simulación, para comparar. */
+  datos(t, valores, { banda, tope, sombra, fijada } = {}) {
     this.t = t; this.valores = valores;
     this.svg.replaceChildren();
     let a = Infinity, b = -Infinity;
-    for (const v of valores) for (const x of v) { if (x < a) a = x; if (x > b) b = x; }
+    for (const v of [...valores, ...(fijada?.valores ?? [])]) for (const x of v) { if (x < a) a = x; if (x > b) b = x; }
     if (tope) { a = -tope; b = tope; }
     if (this.log) { a = Math.log10(Math.max(a, b * 1e-5)); b = Math.log10(b); }
     if (b - a < 1e-12) { const c = Math.max(Math.abs(a) * 0.1, 1e-3); a -= c; b += c; }
@@ -61,11 +62,13 @@ export class Grafico {
       for (let k = 0; k < t.length; k += salto) { const x = this.x(t[k]).toFixed(1); s += `L${x} ${this.y(banda[k]).toFixed(1)}`; i = `L${x} ${this.y(-banda[k]).toFixed(1)}${i}`; }
       el('path', { d: `M${s.slice(1)}${i}Z`, fill: this.series[0].color, 'fill-opacity': 0.16 }, this.svg);
     }
-    valores.forEach((v, n) => {
+    const trazo = (tt, v, estilo) => {
       let d = '';
-      for (let i = 0; i < t.length; i += salto) d += `${d ? 'L' : 'M'}${this.x(t[i]).toFixed(1)} ${this.y(v[i]).toFixed(1)}`;
-      el('path', { d, fill: 'none', stroke: this.series[n].color, 'stroke-width': 2, 'stroke-linejoin': 'round' }, this.svg);
-    });
+      for (let i = 0; i < tt.length; i += salto) d += `${d ? 'L' : 'M'}${this.x(tt[i]).toFixed(1)} ${this.y(v[i]).toFixed(1)}`;
+      el('path', { d, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', ...estilo }, this.svg);
+    };
+    fijada?.valores.forEach((v, n) => trazo(fijada.t, v, { stroke: this.series[n].color, 'stroke-dasharray': '2 5', 'stroke-opacity': 0.75 }));
+    valores.forEach((v, n) => trazo(t, v, { stroke: this.series[n].color }));
     this.cursor = el('line', { y1: M.s, y2: H - M.b, stroke: '#16213f', 'stroke-width': 1 }, this.svg);
     this.puntos = this.series.map((s) => el('circle', { r: 4.5, fill: s.color, stroke: '#fff', 'stroke-width': 2 }, this.svg));
     const filas = Array.from({ length: 11 }, (_, i) => Math.round((i / 10) * (t.length - 1)));

@@ -13,14 +13,15 @@
 <main class="relato">
 <div class="visor"><div class="lectura" aria-live="off"></div></div>
 <div class="texto">
-  <nav class="barra" style="padding-inline:0"><strong>Cuaterniones y ADCS</strong><a href="index.html" aria-current="page">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="estimacion.html">Estimación</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código y guías</a></nav>
+  <nav class="barra" style="padding-inline:0"><strong>Cuaterniones y ADCS</strong><a href="index.html" aria-current="page">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="estimacion.html">Estimación</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código</a></nav>
 
   <header class="portada" data-escena="satelite">
     <h1>Cuatro números que apuntan un satélite</h1>
     <p>Mueve los controles y mira qué cambia. Primero verás qué hacen los cuaterniones; después, cómo funcionan y por qué. Al final los usarás como en un sistema de control de actitud.</p>
     <div class="control" data-var="theta" data-min="0" data-max="720" data-etiqueta="Ángulo de giro"></div>
-    <p><a class="boton lleno" href="#l1">Empezar la primera lección</a></p>
+    <div class="acciones"><a class="boton lleno" href="#l1">Empezar la primera lección</a></div>
   </header>
+  <nav class="progreso" aria-label="Avance en las lecciones"></nav>
 
   <section class="leccion" id="l1">
     <h2>1. Mira lo que hacen</h2>
@@ -165,7 +166,7 @@
   <section class="paso" data-escena="sol">
     <h3>Ahora, con masa y motores</h3>
     <p>Un satélite no salta de una actitud a otra: tiene inercia, ruedas con límites y perturbaciones. En el laboratorio resolverás esas ecuaciones y verás en qué bloque de Simulink vive cada una.</p>
-    <p><a class="boton lleno" href="laboratorio.html">Abrir el laboratorio</a></p>
+    <div class="acciones"><a class="boton lleno" href="laboratorio.html">Abrir el laboratorio</a><a class="boton" href="estimacion.html">Ver cómo estima su actitud</a></div>
     <p><small>Método inspirado en <a href="https://eater.net/quaternions">Visualizing quaternions</a>, de Grant Sanderson y Ben Eater. Textos, código y escenas son originales de este proyecto.</small></p>
   </section>
 </div>

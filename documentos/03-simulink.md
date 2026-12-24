@@ -59,7 +59,7 @@ S = simular_adcs_simulink(P);
 
 **Conviven dos relojes.** El satélite es continuo y se integra cada 0,05 s. El software de vuelo corre cada 0,5 s y entre muestras mantiene su último torque. Los bloques Sensores, Estimador y Control tienen por eso un tiempo de muestreo propio.
 
-**El sesgo pesa más que el ruido.** Con TRIAD, el error de la estimación es de 0,6°, pero la cámara queda 2,7° al lado. El control frena una velocidad que no existe, la del sesgo β del giróscopo, y se equilibra en un error de 2·*kd*·β/*kp*. El filtro estima β y lo resta, y el error baja a 0,012°.
+**El sesgo pesa más que el ruido.** Con TRIAD, el error de la estimación es de 0,6°, pero la cámara queda 2,7° al lado. El control frena una velocidad que no existe, la del sesgo β del giróscopo, y se equilibra en un error de 2·*kd*·β/*kp*. El filtro estima β y lo resta, y el error de actitud baja a 0,012°.
 
 **El ruido es siempre el mismo.** Se lee de `referencia/adcs_ruido.csv`, para que JavaScript, MATLAB y Simulink se puedan comparar muestra a muestra. Para un vuelo distinto: `P.ruido = randn(size(P.ruido))`.
 
