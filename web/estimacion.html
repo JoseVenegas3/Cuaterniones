@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimar la actitud con sensores</title>
+<meta name="description" content="TRIAD, método q y filtro de Kalman multiplicativo en lazo cerrado, con sensores ruidosos, eclipse y verificación estadística.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/estimacion.js"></script>
+</head>
+<body>
+<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="estimacion.html" aria-current="page">Estimación</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código y guías</a></nav>
+<main class="lab">
+  <header class="lab-cabeza">
+    <h1>Nadie le dice al satélite dónde apunta</h1>
+    <p>Tiene que deducirlo de sensores que se equivocan. Aquí el control solo ve esa deducción, igual que en vuelo. Elige un experimento y mira la diana.</p>
+    <fieldset class="casos" aria-label="Experimento"></fieldset>
+  </header>
+  <p id="pregunta" style="max-width:48rem"></p>
+  <section class="trio" aria-label="Simulación">
+    <div class="visor"><div class="lectura"></div></div>
+    <div class="diana"><svg id="diana" viewBox="-110 -110 220 220" role="img" aria-label="Diana de apuntamiento de la cámara"></svg><p id="diana-texto"></p></div>
+    <div class="lado">
+      <div class="repro"><button class="boton lleno" id="play" type="button">Reproducir</button><label class="control"><span>Tiempo</span><output id="reloj"></output><input type="range" id="tiempo" min="0" value="0"></label></div>
+      <ul class="senales" id="senales" aria-label="Sensores activos"></ul>
+      <div class="parametros" id="parametros"></div>
+      <p id="resultado" role="status"></p>
+    </div>
+  </section>
+  <section style="display:grid;gap:1rem" aria-labelledby="t-err">
+    <h2 id="t-err">El error y lo que el filtro cree de su error</h2>
+    <p style="max-width:48rem">La línea es el error real de la estimación, que en vuelo nadie conoce. La franja es ±3σ, calculada por el filtro sin saber la verdad. Si el filtro es honesto, la línea vive dentro de la franja el 99,7 % del tiempo. Los primeros segundos se salen de la escala, para que se vea el resto.</p>
+    <div class="graficos" id="ejes"></div>
+  </section>
+  <section class="graficos" id="otros" aria-label="Comparación y sesgo"></section>
+  <section style="display:grid;gap:1rem" aria-labelledby="t-mc">
+    <h2 id="t-mc">Un vuelo no prueba nada</h2>
+    <p style="max-width:48rem">Un buen resultado puede ser suerte. Repite el experimento con otros ruidos y promedia el NEES, que compara el error con la covarianza en los seis estados del filtro. Si el filtro es honesto, el promedio ronda 6. Mucho más alto significa que está sobreconfiado.</p>
+    <p><button class="boton" id="mc" type="button">Simular 40 vuelos</button></p>
+    <p id="mc-texto" role="status"></p>
+    <div class="graficos" id="mc-grafico"></div>
+  </section>
+  <section style="display:grid;gap:1.4rem" aria-labelledby="t-ciclo">
+    <h2 id="t-ciclo">Qué hace el filtro, dos veces por segundo</h2>
+    <ol class="ciclo">
+      <li><h3>Predecir con el giróscopo</h3><p>Resta el sesgo que cree que tiene el giróscopo y avanza la actitud. La incertidumbre crece.</p><span class="mate-bloque"><i>ω̂</i> = <i>ω̃</i> − <i>β̂</i>,&ensp; <i>P</i> ← Φ<i>P</i>Φ<sup>T</sup> + <i>Q</i></span></li>
+      <li><h3>Comparar con los sensores</h3><p>Calcula lo que cada sensor debería ver si la actitud estimada fuera cierta. La diferencia, el residuo, contiene la pista del error.</p><span class="mate-bloque"><i>y</i> = <i>b̃</i> − <i>A</i>(<i>q̂</i>) <i>r</i> ≈ [<i>b̂</i>×] <i>δϑ</i></span></li>
+      <li><h3>Corregir según la confianza</h3><p>La ganancia reparte la culpa entre la predicción y el sensor. También corrige el sesgo, aunque ningún sensor lo mide.</p><span class="mate-bloque"><i>K</i> = <i>PH</i><sup>T</sup>(<i>HPH</i><sup>T</sup> + <i>R</i>)<sup>−1</sup></span></li>
+      <li><h3>Multiplicar, no sumar</h3><p>El error se estima como tres ángulos pequeños y luego se incorpora girando el cuaternión. Sumar cuatro componentes rompería la norma y volvería singular la covarianza.</p><span class="mate-bloque"><i>q̂</i> ← <i>δq</i>(<i>δϑ</i>) ⊗ <i>q̂</i></span></li>
+    </ol>
+    <p style="max-width:48rem">En Markley y Crassidis: capítulo 4 para los sensores, 5 para TRIAD y el método q, y 6 para el filtro. En el repositorio: <code>mekf.m</code>, <code>estimador.m</code> y el modelo <code>adcs_completo.slx</code>.</p>
+    <pre><code id="codigo"></code></pre>
+  </section>
+</main>
+</body>
+</html>

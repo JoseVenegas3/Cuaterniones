@@ -84,9 +84,10 @@ export function torques(t, x, esc, sat, orb) {
   return { externo, rueda, pedido, dipolo, dq, B: amb.B };
 }
 
-export function dinamica(t, x, esc, sat, orb) {
+/** ruedaFija: torque de ruedas retenido por un control muestreado, en vez del continuo. */
+export function dinamica(t, x, esc, sat, orb, ruedaFija) {
   const q = x.slice(0, 4), w = x.slice(4, 7), h = x.slice(7, 10);
-  const { externo, rueda } = torques(t, x, esc, sat, orb);
+  const T = torques(t, x, esc, sat, orb), externo = T.externo, rueda = ruedaFija ?? T.rueda;
   const H = w.map((wi, i) => sat.J[i] * wi + h[i]);
   const giro = cruz(w, H);
   const dw = w.map((_, i) => (externo[i] + rueda[i] - giro[i]) / sat.J[i]);

@@ -135,3 +135,19 @@ th { font-weight: 600; }
 summary { cursor: pointer; }
 @media (max-width: 860px) { .mesa { grid-template-columns: minmax(0, 1fr); } .mesa .visor { grid-column: 1; height: 46vh; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---- Estimación ---- */
+.trio { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(17rem, .95fr); gap: 2rem; align-items: start; }
+.trio .visor { position: relative; height: 26rem; border-radius: 6px; grid-column: auto; grid-row: auto; }
+.diana { display: grid; gap: .5rem; }
+.diana svg { display: block; width: 100%; max-height: 26rem; background: var(--escena); border-radius: 6px; }
+.diana text { font: 13px 'Familjen Grotesk', sans-serif; fill: var(--tinta-2); }
+.senales { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; list-style: none; padding: 0; margin: 0; }
+.senales .sin { color: var(--tinta-2); text-decoration: line-through; }
+.parametros select { width: 100%; padding: .5rem; margin-top: .3rem; background: var(--escena); border: 1.5px solid var(--tinta); border-radius: 6px; }
+.ciclo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem; max-width: 62rem; list-style: none; counter-reset: c; padding: 0; margin: 0; }
+.ciclo li { display: grid; gap: .6rem; align-content: start; counter-increment: c; min-width: 0; }
+.ciclo h3::before { content: counter(c) '. '; }
+@media (max-width: 1080px) { .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trio .lado { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .trio { grid-template-columns: minmax(0, 1fr); } .trio .visor { height: 44vh; } }
+#mc-grafico { max-width: 44rem; }

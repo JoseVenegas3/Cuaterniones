@@ -30,4 +30,4 @@ Si te atrasas, conserva este orden de prioridad: convenciones, Simulink, control
 
 ## Después
 
-Lo que sigue en el libro es determinar la actitud con sensores (capítulos 4 a 6). Un buen primer paso es TRIAD con dos vectores ruidosos, y luego reemplazar en el modelo la actitud exacta por la estimada.
+Lo que sigue en el libro es determinar la actitud con sensores (capítulos 4 a 6). La página [Estimación](https://josevenegas3.github.io/Cuaterniones/estimacion.html) lo muestra funcionando y `adcs_completo.slx` es el mismo sistema en Simulink. Para aprenderlo de verdad, escribe tu propio TRIAD con dos vectores ruidosos y compáralo con `triad.m`.

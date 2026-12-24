@@ -39,7 +39,39 @@ Todos los parámetros vienen de la estructura `P`. El modelo completo lo genera 
 3. **Agrega una perturbación.** Suma un torque constante de 1 µN·m en *x* durante la maniobra. El error final no llega a cero: calcula cuánto debería valer con *kp* y compruébalo.
 4. **Reemplaza el control.** Cambia el MATLAB Function del controlador por bloques nativos, incluido `Saturation`.
 
-## 4. Subir la fidelidad con el Aerospace Blockset
+## 4. El lazo con sensores: `adcs_completo.slx`
+
+En el primer modelo el controlador conoce la actitud exacta. En este solo ve lo que deduce de los sensores:
+
+![Lazo con sensores y estimador](img/simulink-adcs.png)
+
+| Bloque | Qué hace | Archivo |
+|---|---|---|
+| Sensores | Mide con ruido, sesgo y pérdidas de señal | `sensores.m` |
+| Estimador | TRIAD, método q y filtro de Kalman multiplicativo | `estimador.m`, `mekf.m` |
+| Control | Usa la fuente que indique `P.fuente` | `control_adcs.m` |
+
+```matlab
+P = cargar_adcs();
+P.fuente = 1;                      % 0 exacta, 1 TRIAD, 2 método q, 3 MEKF
+S = simular_adcs_simulink(P);
+```
+
+**Conviven dos relojes.** El satélite es continuo y se integra cada 0,05 s. El software de vuelo corre cada 0,5 s y entre muestras mantiene su último torque. Los bloques Sensores, Estimador y Control tienen por eso un tiempo de muestreo propio.
+
+**El sesgo pesa más que el ruido.** Con TRIAD, el error de la estimación es de 0,6°, pero la cámara queda 2,7° al lado. El control frena una velocidad que no existe, la del sesgo β del giróscopo, y se equilibra en un error de 2·*kd*·β/*kp*. El filtro estima β y lo resta, y el error baja a 0,012°.
+
+**El ruido es siempre el mismo.** Se lee de `referencia/adcs_ruido.csv`, para que JavaScript, MATLAB y Simulink se puedan comparar muestra a muestra. Para un vuelo distinto: `P.ruido = randn(size(P.ruido))`.
+
+Ejercicios:
+
+1. Comprueba la fórmula del sesgo: duplica *kp* y mira si el error de apuntamiento baja a la mitad.
+2. Pon `P.giroSigmaU = 0` solo dentro de `mekf.m`. El filtro creerá que el sesgo no cambia. ¿Qué pasa con la covarianza y con el error?
+3. Quita el rastreador y provoca un eclipse. ¿En torno a qué eje crece más la incertidumbre, y qué tiene que ver con el campo magnético?
+
+`verificar_adcs` compara los tres lenguajes en los cinco experimentos de la página.
+
+## 5. Subir la fidelidad con el Aerospace Blockset
 
 | Simplificación de aquí | Bloque que la reemplaza |
 |---|---|

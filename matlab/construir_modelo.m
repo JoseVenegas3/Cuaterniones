@@ -1,5 +1,5 @@
 function construir_modelo()
-%CONSTRUIR_MODELO Genera actitud_satelite.slx desde cero.
+%CONSTRUIR_MODELO Genera actitud_satelite.slx y adcs_completo.slx desde cero.
 %   Leer este archivo es una buena forma de entender el modelo: cada línea
 %   agrega un bloque o una conexión. Dentro del modelo los cuaterniones usan
 %   la convención de MathWorks (escalar primero); las funciones .m usan la de
@@ -60,6 +60,67 @@ conectar(m, {'Cinemática/1','Actitud (q)/1'; 'Dinámica/1','Velocidad (w)/1'});
 terminar(m);
 set_param(m, 'Creator', 'cuaterniones-adcs', 'ModifiedByFormat', 'cuaterniones-adcs');
 
+save_system(m, fullfile(aqui, [m '.slx']));
+close_system(m, 0);
+adcs_completo(aqui);
+end
+
+% ---------------------------------------------------------------------------
+function adcs_completo(aqui)
+% Planta continua + software de vuelo discreto (cada P.Ts segundos). El control
+% nunca ve la actitud real, salvo que P.fuente sea 0.
+m = 'adcs_completo';
+if bdIsLoaded(m), close_system(m, 0); end
+new_system(m); load_system(m);
+set_param(m, 'SolverType', 'Fixed-step', 'Solver', 'ode4', 'FixedStep', 'P.paso', ...
+    'StopTime', 'P.duracion', 'SaveOutput', 'off', 'SaveTime', 'off', ...
+    'SignalLogging', 'on', 'SignalLoggingName', 'logsout', 'ReturnWorkspaceOutputs', 'on', ...
+    'PreLoadFcn', "if ~exist('P','var') || ~isfield(P,'ruido'), P = cargar_adcs(); end");
+
+add_block('simulink/Sources/Clock', [m '/Reloj'], 'Position', [30 400 60 430]);
+fcn(m, 'Perturbación', [620 380 760 450], {'function L_ext = fcn(t, q_ml, P)'
+    '% Gradiente de gravedad sobre la actitud real'
+    '[~, r, rhat] = ambiente(t, P);'
+    'L_ext = gradiente_gravedad([q_ml(2:4); q_ml(1)], rhat, r, P);'});
+dinamica(m, [860 100 990 240]);
+cinematica(m, [1080 90 1200 170]);
+add_block('simulink/Continuous/Integrator', [m '/Ángulo del giróscopo'], 'InitialCondition', '[0;0;0]', 'Position', [1110 230 1150 270]);
+
+fcn(m, 'Sensores', [60 100 200 240], {'function m = fcn(q_ml, w, giro, P)'
+    '% Mide la actitud real y le agrega ruido, sesgo y pérdidas de señal: ver sensores.m'
+    'persistent k beta previo'
+    'if isempty(k), k = 0; beta = zeros(3,1); previo = zeros(3,1); end'
+    'q = [q_ml(2:4); q_ml(1)];'
+    '[m, beta] = sensores(k, q, w, giro - previo, beta, P.ruido(k+1,:)'', P);'
+    'previo = giro; k = k + 1;'}, {'m','15'}, 'P.Ts');
+fcn(m, 'Estimador', [290 90 430 260], {'function [q_est, w_est, beta_est, sigma, q_triad, q_q] = fcn(m, P)'
+    '% TRIAD, método q y MEKF con las mismas mediciones: ver estimador.m'
+    'persistent k q b C qT qQ'
+    'if isempty(k), k = 0; q = [0;0;0;1]; b = zeros(3,1); C = eye(6); qT = q; qQ = q; end'
+    '[q, b, C, w, qT, qQ] = estimador(q, b, C, qT, qQ, m, k, P);'
+    'k = k + 1;'
+    'q_est = q; w_est = w; beta_est = b; sigma = sqrt(diag(C)); q_triad = qT; q_q = qQ;'}, ...
+    {'m','15'; 'q_est','4'; 'sigma','6'; 'q_triad','4'; 'q_q','4'}, 'P.Ts');
+fcn(m, 'Control', [600 90 740 290], {'function L_rueda = fcn(q_est, w_est, q_triad, q_q, m, h, q_ml, w, P)'
+    '% Elige la fuente de actitud (P.fuente) y respeta los límites de las ruedas'
+    'q = [q_ml(2:4); q_ml(1)];'
+    'L_rueda = control_adcs(q, w, q_est, w_est, q_triad, q_q, m(1:3), h, P);'}, ...
+    {'m','15'; 'q_est','4'; 'q_triad','4'; 'q_q','4'}, 'P.Ts');
+
+conectar(m, {'Sensores/1','Estimador/1'; 'Estimador/1','Control/1'; 'Estimador/2','Control/2'
+    'Estimador/5','Control/3'; 'Estimador/6','Control/4'; 'Sensores/1','Control/5'
+    'Control/1','Dinámica/1'; 'Perturbación/1','Dinámica/2'; 'Dinámica/1','Cinemática/1'
+    'Dinámica/1','Ángulo del giróscopo/1'; 'Dinámica/2','Control/6'; 'Cinemática/1','Control/7'; 'Dinámica/1','Control/8'
+    'Reloj/1','Perturbación/1'; 'Cinemática/1','Perturbación/2'
+    'Cinemática/1','Sensores/1'; 'Dinámica/1','Sensores/2'; 'Ángulo del giróscopo/1','Sensores/3'});
+registrar(m, 'Cinemática', 1, 'q'); registrar(m, 'Dinámica', 1, 'w'); registrar(m, 'Dinámica', 2, 'h');
+for s = {1, 3, 4, 5, 6; 'q_est', 'beta_est', 'sigma', 'q_triad', 'q_q'}
+    registrar(m, 'Estimador', s{1}, s{2});
+end
+add_block('simulink/Sinks/Scope', [m '/Sesgo estimado'], 'Position', [500 330 530 360]);
+add_block('simulink/Sinks/Scope', [m '/Incertidumbre (1 sigma)'], 'Position', [440 400 470 430]);
+conectar(m, {'Estimador/3','Sesgo estimado/1'; 'Estimador/4','Incertidumbre (1 sigma)/1'});
+set_param(m, 'Creator', 'cuaterniones-adcs', 'ModifiedByFormat', 'cuaterniones-adcs');
 save_system(m, fullfile(aqui, [m '.slx']));
 close_system(m, 0);
 end
@@ -134,11 +195,14 @@ for k = 1:numel(salidas)
 end
 end
 
-function fcn(m, nombre, pos, lineas)
+function fcn(m, nombre, pos, lineas, tam, Ts)
+% tam: tamaños que no son los habituales.  Ts: tiempo de muestreo, si es discreto.
+if nargin < 5, tam = cell(0, 2); end
 b = [m '/' nombre];
 add_block('simulink/User-Defined Functions/MATLAB Function', b, 'Position', pos);
 c = find(sfroot, '-isa', 'Stateflow.EMChart', 'Path', b);
 c.Script = [strjoin(lineas, newline) newline 'end' newline];
+if nargin > 5, c.ChartUpdate = 'DISCRETE'; c.SampleTime = Ts; end
 d = find(c, '-isa', 'Stateflow.Data', 'Name', 'P');
 if ~isempty(d), d.Scope = 'Parameter'; d.Tunable = false; end
 % Dentro de un lazo cerrado Simulink no puede deducir los tamaños: se declaran.
@@ -149,6 +213,9 @@ for d = find(c, '-isa', 'Stateflow.Data')'
         case 'q_ml', n = '4';
         otherwise, n = '3';
     end
+    propio = strcmp(tam(:,1), d.Name);
+    if ~any(strcmp(d.Scope, {'Input','Output'})), continue, end
+    if any(propio), n = tam{propio, 2}; end
     d.Props.Array.Size = n;
 end
 end

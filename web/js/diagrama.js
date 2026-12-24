@@ -14,9 +14,9 @@ export const BLOQUES = {
   },
   controlador: {
     nombre: 'Controlador', x: 205,
-    que: 'Es el software de vuelo: compara la actitud actual con la deseada y decide qué torque pedir. Aquí recibe la actitud exacta; en un satélite real recibe una estimación hecha con sensores ruidosos.',
+    que: 'Es el software de vuelo: compara la actitud actual con la deseada y decide qué torque pedir. Aquí recibe la actitud exacta; en un satélite real recibe una estimación hecha con sensores ruidosos, que puedes probar en la página Estimación.',
     ecuacion: '<b>L</b> = −k<sub>p</sub> sgn(δq₄) δ<b>q</b><sub>1:3</sub> − k<sub>d</sub> <b>ω</b>',
-    libro: 'Markley y Crassidis: capítulo 7 (control de actitud, regulación, frenado magnético). La estimación que falta está en los capítulos 5 y 6.',
+    libro: 'Markley y Crassidis: capítulo 7 (control de actitud, regulación, frenado magnético). La estimación está en los capítulos 5 y 6.',
     simulink: 'Bloque <b>Controlador</b>, un MATLAB Function que llama a <code>ley_control.m</code>. El error usa δq = q ⊗ q<sub>ref</sub>⁻¹.',
     codigo: 'dq = producto_q(q, [-P.qRef(1:3); P.qRef(4)]);\nif P.caminoCorto ~= 0 && dq(4) < 0, signo = -1; end\nL_pedido = -P.kp*signo*dq(1:3) - P.kd*w;',
   },

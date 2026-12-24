@@ -48,7 +48,7 @@ Crea un proyecto en *File > New > Capella Project*, llámalo `ADCS_6U` y ve a **
 3. Crea un **Exchange Scenario** para «Apuntar la cámara», con los mensajes en orden temporal.
 4. En **Modes & States**, dibuja los modos *Frenado*, *Apuntamiento* y *Seguro*. Anota la condición de cada transición, por ejemplo «|ω| < 0,5 °/s».
 
-Compara tu diagrama lógico con el del laboratorio. Hay una diferencia importante: allá no existe el estimador, porque el controlador recibe la actitud exacta. El modelo de arquitectura acaba de mostrarte qué le falta a la simulación.
+Compara tu diagrama lógico con el del laboratorio. Hay una diferencia importante: allá no existe el estimador, porque el controlador recibe la actitud exacta. El modelo de arquitectura muestra qué le falta a esa simulación. Compáralo después con `adcs_completo.slx`, donde *Sensores*, *Estimador* y *Control* sí están separados.
 
 ## Parte 4. Del requisito a la simulación
 

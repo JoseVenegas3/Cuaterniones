@@ -32,5 +32,16 @@
       "q0": "orbital", "desvioGrados": [0, 10, 0], "w0": "orbital", "qRef": [0, 0, 0, 1],
       "kp": 0, "kd": 0, "k": 0, "caminoCorto": 1
     }
+  },
+  "adcs": {
+    "duracion": 600, "Ts": 0.5, "subpasos": 10, "semilla": 2027,
+    "q0": [0.5, 0.5, 0.5, -0.5], "w0": [0, 0, 0], "qRef": [0, 0, 0, 1],
+    "kp": 0.010, "kd": 0.045, "sol": [0.48, 0.80, 0.36],
+    "fuente": 3, "usarEstrellas": 1, "eclipseDesde": 1e9, "eclipseHasta": 1e9, "confianza": 1,
+    "sensores": {
+      "giroSigmaV": 4.4e-5, "giroSigmaU": 1e-6, "sesgoInicialGrados": 0.1,
+      "magSigma": 3e-7, "solSigmaGrados": 0.1,
+      "estrellasSigmaSegundos": [10, 10, 60], "estrellasGiroMaxGrados": 1
+    }
   }
 }
