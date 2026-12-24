@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de actitud</title>
+<meta name="description" content="Simulador de actitud de un CubeSat: giro libre, frenado magnético, maniobra con ruedas y gradiente de gravedad.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/laboratorio.js"></script>
+</head>
+<body>
+<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html" aria-current="page">Laboratorio</a><a href="https://github.com/JoseVenegas3/cuaterniones-adcs">Código y guías</a></nav>
+<main class="lab">
+  <header class="lab-cabeza">
+    <h1>Laboratorio de actitud</h1>
+    <p>Un CubeSat 6U ideal de 10 kg. Elige un escenario, cambia sus parámetros y sigue cada señal hasta su bloque de Simulink.</p>
+    <fieldset class="casos" aria-label="Escenario"></fieldset>
+  </header>
+  <section class="mesa" aria-label="Simulación">
+    <div class="visor"><div class="lectura"></div></div>
+    <div class="lado">
+      <p id="descripcion"></p>
+      <div class="parametros" id="parametros"></div>
+      <div class="repro"><button class="boton lleno" id="play" type="button">Reproducir</button><label class="control"><span>Tiempo</span><output id="reloj"></output><input type="range" id="tiempo" min="0" max="1000" value="0"></label></div>
+      <p id="resultado" role="status"></p>
+    </div>
+  </section>
+  <section class="graficos" id="graficos" aria-label="Gráficos"></section>
+  <section aria-labelledby="t-diagrama" style="display:grid;gap:1rem">
+    <h2 id="t-diagrama">El lazo, bloque por bloque</h2>
+    <p>Los valores bajo cada señal corresponden al instante elegido arriba. Abre un bloque para ver su ecuación y su equivalente en Simulink.</p>
+    <div class="diagrama" id="diagrama"></div>
+    <div class="detalle" id="detalle" aria-live="polite"></div>
+  </section>
+  <div class="dos">
+    <section aria-labelledby="t-rep"><h2 id="t-rep">La misma actitud, cinco idiomas</h2><div class="desplaza"><table id="representaciones"></table></div><p id="singular"></p></section>
+    <section aria-labelledby="t-inv"><h2 id="t-inv">¿Le creemos al simulador?</h2><p>Estas magnitudes vigilan la simulación completa. Si una que debe conservarse deriva, el error está en el cálculo y no en la física.</p><div class="desplaza"><table id="invariantes"></table></div>
+      <h3>Repetirlo en Simulink</h3><p>Este código corre el mismo caso, con tus parámetros, en el modelo del repositorio.</p><pre><code id="codigo"></code></pre><p><button class="boton" id="copiar" type="button">Copiar código</button></p></section>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{
+  "satelite": {
+    "descripcion": "CubeSat 6U ideal: caja homogénea de 10 kg y 0,2 × 0,1 × 0,3 m",
+    "J": [0.083333333333333, 0.108333333333333, 0.041666666666667],
+    "torqueMaxRueda": 0.002,
+    "momentoMaxRueda": 0.03,
+    "dipoloMax": 0.2
+  },
+  "orbita": { "mu": 3.986004418e14, "radioTierra": 6378137, "altura": 500000, "inclinacionGrados": 97.4, "B0": 3.0e-5 },
+  "escenarios": {
+    "libre": {
+      "nombre": "Giro libre",
+      "modo": 0, "gradiente": 0, "duracion": 80, "paso": 0.02,
+      "q0": [0, 0, 0, 1], "w0": [1.0, 0.01, 0.01], "qRef": [0, 0, 0, 1],
+      "kp": 0, "kd": 0, "k": 0, "caminoCorto": 1
+    },
+    "frenado": {
+      "nombre": "Frenado magnético",
+      "modo": 1, "gradiente": 0, "duracion": 12000, "paso": 0.125,
+      "q0": [0, 0, 0, 1], "w0": [0.10, -0.08, 0.12], "qRef": [0, 0, 0, 1],
+      "kp": 0, "kd": 0, "k": 0.00018, "caminoCorto": 1
+    },
+    "maniobra": {
+      "nombre": "Maniobra con ruedas",
+      "modo": 2, "gradiente": 0, "duracion": 150, "paso": 0.05,
+      "q0": [0.5, 0.5, 0.5, -0.5], "w0": [0, 0, 0], "qRef": [0, 0, 0, 1],
+      "kp": 0.010, "kd": 0.045, "k": 0, "caminoCorto": 1
+    },
+    "nadir": {
+      "nombre": "Gradiente de gravedad",
+      "modo": 0, "gradiente": 1, "duracion": 12000, "paso": 1,
+      "q0": "orbital", "desvioGrados": [0, 10, 0], "w0": "orbital", "qRef": [0, 0, 0, 1],
+      "kp": 0, "kd": 0, "k": 0, "caminoCorto": 1
+    }
+  }
+}

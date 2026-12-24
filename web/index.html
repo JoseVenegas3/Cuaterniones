@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De los cuaterniones a la actitud de un satélite</title>
+<meta name="description" content="Lecciones interactivas sobre cuaterniones y un laboratorio de actitud de satélites, conectado con Simulink.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/lecciones.js"></script>
+</head>
+<body>
+<main class="relato">
+<div class="visor"><div class="lectura" aria-live="off"></div></div>
+<div class="texto">
+  <nav class="barra" style="padding-inline:0"><strong>Cuaterniones y ADCS</strong><a href="index.html" aria-current="page">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="https://github.com/JoseVenegas3/cuaterniones-adcs">Código y guías</a></nav>
+
+  <header class="portada" data-escena="satelite">
+    <h1>Cuatro números que apuntan un satélite</h1>
+    <p>Mueve los controles y mira qué cambia. Primero verás qué hacen los cuaterniones; después, cómo funcionan y por qué. Al final los usarás como en un sistema de control de actitud.</p>
+    <div class="control" data-var="theta" data-min="0" data-max="720" data-etiqueta="Ángulo de giro"></div>
+    <p><a class="boton lleno" href="#l1">Empezar la primera lección</a></p>
+  </header>
+
+  <section class="leccion" id="l1">
+    <h2>1. Mira lo que hacen</h2>
+    <p>Por ahora el cuaternión es una caja cerrada: entran un eje y un ángulo, salen cuatro números. No intentes entender la fórmula todavía.</p>
+  </section>
+  <section class="paso" data-escena="satelite">
+    <h3>Un eje, un ángulo, cuatro números</h3>
+    <p>Cualquier orientación se alcanza con un solo giro en torno a un eje <span class="mate r"><i>e</i></span>. Los ejes con prima (<span class="mate i">x′</span>, <span class="mate j">y′</span>, <span class="mate k">z′</span>) van pegados al satélite. Arrastra la escena para mirarla desde otro lado.</p>
+    <div class="control" data-var="theta" data-min="0" data-max="720" data-etiqueta="Ángulo de giro"></div>
+    <div class="control" data-var="azimut" data-min="0" data-max="360" data-etiqueta="Azimut del eje"></div>
+    <div class="control" data-var="elevacion" data-min="-90" data-max="90" data-etiqueta="Elevación del eje"></div>
+    <div class="mision" data-mision="medio"><p>Gira el satélite 180° en torno a <span class="mate k"><i>z</i></span>. ¿Qué queda de los cuatro números?</p></div>
+    <div class="hallazgo" hidden><p>Solo sobrevive <span class="mate k"><i>k</i></span>. Las tres partes imaginarias siempre apuntan en la dirección del eje; la parte real, en <span class="r">ámbar</span>, no tiene dirección.</p></div>
+  </section>
+  <section class="paso" data-escena="satelite">
+    <h3>El ángulo no es el que esperas</h3>
+    <p>La parte real se parece a un coseno. Antes de mover nada, apuesta.</p>
+    <div class="mision" data-pregunta="mitad"><p>¿Con qué giro la parte real vale exactamente 0,5?</p>
+      <div class="opciones"><button type="button" data-pista="Pruébalo: a 60° la parte real todavía vale 0,866.">60°</button><button type="button" data-pista="Pruébalo: a 90° vale 0,707.">90°</button><button type="button" data-correcta>120°</button></div></div>
+    <div class="control" data-var="theta" data-min="0" data-max="720" data-etiqueta="Ángulo de giro"></div>
+    <div class="hallazgo" hidden><p>cos 60° = 0,5, pero el satélite giró 120°. El cuaternión guarda la <strong>mitad</strong> del ángulo:</p>
+      <span class="mate-bloque"><i>q</i> = <span class="r">cos(<i>θ</i>/2)</span> + sen(<i>θ</i>/2) (<i>e</i><sub>x</sub><span class="i">i</span> + <i>e</i><sub>y</sub><span class="j">j</span> + <i>e</i><sub>z</sub><span class="k">k</span>)</span>
+      <p>¿Por qué la mitad? Esa pregunta es el motor de las lecciones que siguen.</p></div>
+  </section>
+  <section class="paso" data-escena="satelite">
+    <h3>Dos nombres para la misma actitud</h3>
+    <p>Este control llega a 720° por una razón.</p>
+    <div class="control" data-var="theta" data-min="0" data-max="720" data-etiqueta="Ángulo de giro"></div>
+    <div class="mision" data-mision="menosuno"><p>Deja el satélite como al principio, pero sin que <span class="mate"><i>q</i></span> vuelva a ser 1.</p></div>
+    <div class="hallazgo" hidden><p>Tras una vuelta completa, <span class="mate"><i>q</i> = −1</span>. En general, <span class="mate"><i>q</i></span> y <span class="mate">−<i>q</i></span> describen la misma actitud.</p><p>Un controlador que lo olvida puede girar 240° para corregir 120°. Podrás provocar ese error en el laboratorio.</p></div>
+  </section>
+
+  <section class="leccion" id="l2">
+    <h2>2. Multiplicar es girar</h2>
+    <p>Para abrir la caja, bajamos a dos dimensiones, donde ya conoces la respuesta: los números complejos.</p>
+  </section>
+  <section class="paso" data-escena="circulo">
+    <h3>Un número complejo que gira el plano</h3>
+    <p>Multiplicar por un complejo de módulo 1 gira todo el plano. Para saber cuánto, basta mirar dónde cae el <span class="mate r">1</span>.</p>
+    <div class="control" data-var="z" data-min="0" data-max="360" data-etiqueta="Posición de z"></div>
+    <div class="mision" data-mision="girar"><p>Elige <span class="mate"><i>z</i></span> para que el 1 caiga sobre <span class="mate i"><i>i</i></span>.</p></div>
+    <div class="hallazgo" hidden><p>Es <span class="mate"><i>z</i> = <span class="i">i</span></span>. Hacerlo dos veces lleva el 1 a −1: por eso <span class="mate"><span class="i">i</span>² = −1</span>. Aquí el ángulo entra completo, sin mitades.</p></div>
+  </section>
+  <section class="paso" data-escena="sombra">
+    <h3>La sombra del círculo</h3>
+    <p>Los cuaterniones viven en cuatro dimensiones, así que necesitaremos ver algo a través de su sombra. Practica primero aquí: una luz en −1 proyecta cada punto del círculo sobre la recta vertical.</p>
+    <div class="control" data-var="sombra" data-min="0" data-max="180" data-etiqueta="Posición del punto"></div>
+    <div class="mision" data-mision="lejos"><p>Manda la sombra más allá de 4.</p></div>
+    <div class="hallazgo" hidden><p>La sombra está en <span class="mate">tan(<i>θ</i>/2)</span>. El 1 cae en el centro, <span class="mate i"><i>i</i></span> no se mueve, y −1 se va al infinito. La recta entera es el círculo, visto desde uno de sus puntos.</p></div>
+  </section>
+
+  <section class="leccion" id="l3">
+    <h2>3. De la esfera al plano</h2>
+    <p>Una dimensión más. Ahora hay dos direcciones imaginarias, <span class="mate i"><i>i</i></span> y <span class="mate j"><i>j</i></span>, y la parte real apunta hacia arriba.</p>
+  </section>
+  <section class="paso" data-escena="esfera">
+    <h3>Un mapa con infinito</h3>
+    <p>La luz sigue en −1, ahora en el polo sur. El hemisferio cercano a 1 cae dentro del disco; el otro ocupa todo el resto del plano.</p>
+    <div class="control" data-var="colat" data-min="0" data-max="179" data-etiqueta="Distancia a 1"></div>
+    <div class="control" data-var="lon" data-min="0" data-max="360" data-etiqueta="Longitud"></div>
+    <div class="mision" data-mision="ecuador"><p>Encuentra los puntos que coinciden con su propia sombra.</p></div>
+    <div class="hallazgo" hidden><p>Son los del ecuador: los que tienen parte real cero. Guarda esta idea, porque en la próxima lección el ecuador será una esfera completa.</p></div>
+  </section>
+  <section class="paso" data-escena="vuelco">
+    <h3>Una recta es un círculo que pasa por el infinito</h3>
+    <p>Giremos la esfera de modo que 1 avance hacia <span class="mate i"><i>i</i></span>. Sigue la sombra de la curva <span class="j">verde</span>.</p>
+    <div class="control" data-var="vuelco" data-min="0" data-max="180" data-etiqueta="Giro de la esfera"></div>
+    <div class="mision" data-mision="recta"><p>Convierte la sombra verde en una línea recta.</p></div>
+    <div class="hallazgo" hidden><p>A 90° la curva pasa por −1 y su sombra se abre en una recta. Arriba no se deformó nada: solo giró. Cuando veas que algo se estira en las próximas escenas, recuerda que es un giro rígido visto en sombra.</p></div>
+  </section>
+
+  <section class="leccion" id="l4">
+    <h2>4. La esfera que no cabe</h2>
+    <p>Los cuaterniones unitarios forman una esfera en cuatro dimensiones. No podemos verla, pero su sombra llena nuestro espacio.</p>
+  </section>
+  <section class="paso" data-escena="punto">
+    <h3>Aprende a leer la sombra</h3>
+    <p>El <span class="mate r">1</span> está en el centro. Las direcciones son <span class="mate i"><i>i</i></span>, <span class="mate j"><i>j</i></span> y <span class="mate k"><i>k</i></span>. Y −1 está en el infinito, hacia donde mires.</p>
+    <div class="control" data-var="alfa" data-min="0" data-max="180" data-etiqueta="Distancia a 1"></div>
+    <div class="control" data-var="azimut" data-min="0" data-max="360" data-etiqueta="Azimut"></div>
+    <div class="control" data-var="elevacion" data-min="-90" data-max="90" data-etiqueta="Elevación"></div>
+    <div class="mision" data-mision="superficie"><p>Lleva <span class="mate"><i>q</i></span> justo a la superficie de la esfera celeste.</p></div>
+    <div class="hallazgo" hidden><p>Ahí la parte real es cero. Esa superficie es el «ecuador» de la lección 3: los cuaterniones sin parte real, que son simplemente <strong>vectores del espacio</strong>. Nuestro satélite apuntará con ellos.</p></div>
+  </section>
+  <section class="paso" data-escena="izq">
+    <h3>Una multiplicación, dos giros</h3>
+    <p>Multiplica todo por la izquierda por <span class="mate">cos <i>α</i> + <span class="i">i</span> sen <i>α</i></span>. Mira a la vez la recta <span class="i">roja</span>, que pasa por 1 e <span class="mate i"><i>i</i></span>, y el círculo <span class="j">verde</span>, que pasa por <span class="mate j"><i>j</i></span> y <span class="mate k"><i>k</i></span>.</p>
+    <div class="control" data-var="izq" data-min="0" data-max="360" data-etiqueta="Ángulo α, por la izquierda"></div>
+    <div class="mision" data-mision="jk"><p>Lleva <span class="mate j"><i>j</i></span> hasta <span class="mate k"><i>k</i></span>.</p></div>
+    <div class="hallazgo" hidden><p>Comprobaste que <span class="mate"><span class="i">i</span><span class="j">j</span> = <span class="k">k</span></span>. Los dos giros avanzan siempre el mismo ángulo: 1 se desliza por la recta mientras <span class="mate j"><i>j</i></span> da la vuelta al círculo.</p></div>
+  </section>
+  <section class="paso" data-escena="der">
+    <h3>El orden cambia el sentido</h3>
+    <p>Ahora la misma multiplicación, pero por la derecha.</p>
+    <div class="mision" data-pregunta="orden"><p>El 1 avanzará igual por la recta. ¿Qué hará el círculo?</p>
+      <div class="opciones"><button type="button" data-pista="Muévelo a 90° y mira dónde cae j.">Girar igual que antes</button><button type="button" data-correcta>Girar al revés</button><button type="button" data-pista="Mueve el control: sí gira.">Quedarse quieto</button></div></div>
+    <div class="control" data-var="der" data-min="0" data-max="360" data-etiqueta="Ángulo α, por la derecha"></div>
+    <div class="hallazgo" hidden><p><span class="mate"><span class="j">j</span><span class="i">i</span> = −<span class="k">k</span></span>. El producto de cuaterniones no conmuta, y tampoco las rotaciones en el espacio: gira un libro en dos ejes, en ambos órdenes, y compara.</p></div>
+  </section>
+
+  <section class="leccion" id="l5">
+    <h2>5. Por qué aparece la mitad</h2>
+    <p>Queremos girar vectores sin mover el 1. Una sola multiplicación no puede: siempre lo arrastra. Pero tienes dos manos.</p>
+  </section>
+  <section class="paso" data-escena="dos">
+    <h3>Una por la izquierda y su inversa por la derecha</h3>
+    <p>El control de la derecha aplica la multiplicación inversa, <span class="mate">cos <i>β</i> − <span class="i">i</span> sen <i>β</i></span>.</p>
+    <div class="control" data-var="dos1" data-min="0" data-max="180" data-etiqueta="Ángulo α, por la izquierda"></div>
+    <div class="control" data-var="dos2" data-min="0" data-max="180" data-etiqueta="Ángulo β, inversa por la derecha"></div>
+    <div class="mision" data-mision="sandwich"><p>Lleva <span class="mate j"><i>j</i></span> hasta <span class="mate k"><i>k</i></span> y deja el 1 en el centro.</p></div>
+    <div class="hallazgo" hidden><p>Con 45° en cada lado, <span class="mate j"><i>j</i></span> giró 90°. En la recta las dos acciones se cancelan; en el círculo se suman. Para girar <span class="mate"><i>θ</i></span>, cada mano pone <span class="mate"><i>θ</i>/2</span>:</p>
+      <span class="mate-bloque"><i>v</i>′ = <i>q v q</i><sup>−1</sup>,&ensp; <i>q</i> = cos(<i>θ</i>/2) + sen(<i>θ</i>/2) <i>e</i></span>
+      <p>Ese es el misterio de la lección 1, resuelto. Y como <span class="mate"><i>q</i></span> aparece dos veces, cambiarle el signo no altera nada.</p></div>
+  </section>
+
+  <section class="leccion" id="l6">
+    <h2>6. Del libro al satélite</h2>
+    <p>En ADCS la pregunta se da vuelta. El Sol no se mueve; gira el satélite. ¿Qué ve el sensor que va montado en él?</p>
+  </section>
+  <section class="paso" data-escena="sol">
+    <h3>El mismo vector, otros ejes</h3>
+    <p>La matriz de actitud <span class="mate"><i>A</i>(<i>q</i>)</span> convierte componentes inerciales en componentes del cuerpo. No gira el vector: cambia los ejes con que lo describes.</p>
+    <span class="mate-bloque"><i>v</i><sub>cuerpo</sub> = <i>A</i>(<i>q</i>) <i>v</i><sub>inercial</sub></span>
+    <div class="control" data-var="sol" data-min="-180" data-max="180" data-etiqueta="Giro en torno a y"></div>
+    <div class="mision" data-mision="panel"><p>Apunta la cara <span class="mate k">z′</span>, la de la cámara, directo al Sol.</p></div>
+    <div class="hallazgo" hidden><p>El sensor lee <span class="mate">[0 0 1]</span>. El satélite giró +90° y el vector, visto desde él, giró −90°. Por eso <span class="mate"><i>A</i>(<i>q</i>)</span> es la <strong>traspuesta</strong> de la matriz que gira vectores con <span class="mate"><i>q v q</i><sup>−1</sup></span>.</p></div>
+  </section>
+  <section class="paso" data-escena="sol">
+    <h3>Cuatro números y ninguna garantía</h3>
+    <div class="mision" data-pregunta="convencion"><p>Te entregan <span class="mate"><i>q</i> = [0,707 0 0 0,707]</span>. ¿Qué giro es?</p>
+      <div class="opciones"><button type="button" data-pista="Sería así con el escalar primero, como en MATLAB. ¿Y si viene del libro?">90° en torno a z</button><button type="button" data-pista="Sería así con el escalar al final, como en el libro. ¿Y si viene de MATLAB?">90° en torno a x</button><button type="button" data-correcta>Falta un dato</button></div></div>
+    <div class="hallazgo" hidden><p>Falta la convención. Es la fuente de errores más común al pasar del papel a Simulink:</p>
+      <div class="desplaza"><table>
+        <tr><th></th><th>Markley y Crassidis</th><th>MATLAB y Aerospace Blockset</th></tr>
+        <tr><th>Orden</th><td class="mate">[q₁ q₂ q₃ <span class="r">q₄</span>]</td><td class="mate">[<span class="r">q₀</span> q₁ q₂ q₃]</td></tr>
+        <tr><th>Producto</th><td class="mate"><i>A</i>(<i>p</i> ⊗ <i>q</i>) = <i>A</i>(<i>p</i>) <i>A</i>(<i>q</i>)</td><td>Hamilton: los factores van al revés</td></tr>
+        <tr><th>Matriz</th><td class="mate"><i>A</i>(<i>q</i>)</td><td><code>quat2dcm(q)</code>, la misma</td></tr>
+        <tr><th>Cinemática</th><td class="mate"><i>q̇</i> = ½ [<i>ω</i>; 0] ⊗ <i>q</i></td><td><code>0.5*quatmultiply(q,[0 w])</code></td></tr>
+      </table></div>
+      <p>Los cuatro valores son los mismos; cambia el lugar del escalar y el orden al multiplicar. El repositorio lo comprueba contra MATLAB.</p></div>
+  </section>
+  <section class="paso" data-escena="sol">
+    <h3>Ahora, con masa y motores</h3>
+    <p>Un satélite no salta de una actitud a otra: tiene inercia, ruedas con límites y perturbaciones. En el laboratorio resolverás esas ecuaciones y verás en qué bloque de Simulink vive cada una.</p>
+    <p><a class="boton lleno" href="laboratorio.html">Abrir el laboratorio</a></p>
+    <p><small>Método inspirado en <a href="https://eater.net/quaternions">Visualizing quaternions</a>, de Grant Sanderson y Ben Eater. Textos, código y escenas son originales de este proyecto.</small></p>
+  </section>
+</div>
+</main>
+</body>
+</html>

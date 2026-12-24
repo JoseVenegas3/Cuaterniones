@@ -1,0 +1,13 @@
+{
+  "name": "cuaterniones-adcs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "De los cuaterniones a la actitud de un satélite: lecciones, laboratorio ADCS y modelo de Simulink",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test pruebas/*.prueba.mjs",
+    "servir": "node herramientas/servir.mjs",
+    "referencia": "node herramientas/exportar_referencia.mjs"
+  }
+}
