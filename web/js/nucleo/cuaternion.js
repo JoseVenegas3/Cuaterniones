@@ -9,11 +9,11 @@
 // El producto de Hamilton (el de i² = j² = k² = ijk = −1, usado en las lecciones y
 // en MATLAB) es el mismo con los factores al revés: hamilton(p, q) = q ⊗ p.
 
-export const punto = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+export const punto = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 export const norma = (a) => Math.sqrt(punto(a, a));
-export const escalar = (k, a) => a.map((x) => k * x);
-export const suma = (a, b) => a.map((x, i) => x + b[i]);
-export const resta = (a, b) => a.map((x, i) => x - b[i]);
+export const escalar = (k, a) => { const r = new Array(a.length); for (let i = 0; i < a.length; i++) r[i] = k * a[i]; return r; };
+export const suma = (a, b) => { const r = new Array(a.length); for (let i = 0; i < a.length; i++) r[i] = a[i] + b[i]; return r; };
+export const resta = (a, b) => { const r = new Array(a.length); for (let i = 0; i < a.length; i++) r[i] = a[i] - b[i]; return r; };
 export const cruz = (a, b) => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],
@@ -21,7 +21,15 @@ export const cruz = (a, b) => [
 ];
 export const matvec = (M, v) => M.map((f) => punto(f, v));
 export const transpuesta = (M) => M[0].map((_, j) => M.map((f) => f[j]));
-export const matmul = (A, B) => A.map((f) => transpuesta(B).map((c) => punto(f, c)));
+export function matmul(A, B) {
+  const n = A.length, m = B.length, p = B[0].length, C = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const f = A[i], g = new Array(p);
+    for (let j = 0; j < p; j++) { let s = 0; for (let k = 0; k < m; k++) s += f[k] * B[k][j]; g[j] = s; }
+    C[i] = g;
+  }
+  return C;
+}
 
 export function unitario(a) {
   const n = norma(a);

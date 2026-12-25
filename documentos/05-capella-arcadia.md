@@ -60,6 +60,8 @@ En **Physical Architecture**, crea los componentes físicos y dales los valores 
 | R2. Girar 120° y quedar a menos de 1° en 40 s | Calcular el torque | Ruedas, 2 mN·m | Maniobra con ruedas | 38 s, cumple con poco margen |
 | R3. No superar 30 mN·m·s por rueda | Aplicar el torque | Ruedas, 30 mN·m·s | Maniobra con ruedas | Mídelo |
 
+Para un ejemplo más completo, usa la [misión](https://josevenegas3.github.io/Cuaterniones/mision.html): sus cuatro modos forman una máquina de estados que puedes dibujar en Capella, y cada falla es un escenario contra el cual revisar los requisitos.
+
 Los requisitos son inventados para el ejercicio. Puedes escribirlos en la descripción de cada elemento o instalar el complemento *Requirements Viewpoint*, que es opcional.
 
 Por último, valida: clic derecho sobre el modelo y *Validate Model*. Lee cada aviso y decide si es un error o algo que aún no modelas.

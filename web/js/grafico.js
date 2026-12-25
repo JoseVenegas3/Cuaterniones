@@ -38,7 +38,7 @@ export class Grafico {
     this.t = t; this.valores = valores;
     this.svg.replaceChildren();
     let a = Infinity, b = -Infinity;
-    for (const v of [...valores, ...(fijada?.valores ?? [])]) for (const x of v) { if (x < a) a = x; if (x > b) b = x; }
+    for (const v of [...valores, ...(fijada?.valores ?? [])]) for (const x of v) { if (x === null) continue; if (x < a) a = x; if (x > b) b = x; }
     if (tope) { a = -tope; b = tope; }
     if (this.log) { a = Math.log10(Math.max(a, b * 1e-5)); b = Math.log10(b); }
     if (b - a < 1e-12) { const c = Math.max(Math.abs(a) * 0.1, 1e-3); a -= c; b += c; }
@@ -64,7 +64,12 @@ export class Grafico {
     }
     const trazo = (tt, v, estilo) => {
       let d = '';
-      for (let i = 0; i < tt.length; i += salto) d += `${d ? 'L' : 'M'}${this.x(tt[i]).toFixed(1)} ${this.y(v[i]).toFixed(1)}`;
+      let sigue = false; // null o NaN: todavía no hay dato, se corta la línea
+      for (let i = 0; i < tt.length; i += salto) {
+        const hay = v[i] !== null && Number.isFinite(v[i]);
+        if (hay) d += `${sigue ? 'L' : 'M'}${this.x(tt[i]).toFixed(1)} ${this.y(v[i]).toFixed(1)}`;
+        sigue = hay;
+      }
       el('path', { d, fill: 'none', 'stroke-width': 2, 'stroke-linejoin': 'round', ...estilo }, this.svg);
     };
     fijada?.valores.forEach((v, n) => trazo(fijada.t, v, { stroke: this.series[n].color, 'stroke-dasharray': '2 5', 'stroke-opacity': 0.75 }));
@@ -73,12 +78,12 @@ export class Grafico {
     this.puntos = this.series.map((s) => el('circle', { r: 4.5, fill: s.color, stroke: '#fff', 'stroke-width': 2 }, this.svg));
     const filas = Array.from({ length: 11 }, (_, i) => Math.round((i / 10) * (t.length - 1)));
     this.tabla.querySelector('table').innerHTML = `<tr><th>t (s)</th>${this.series.map((s) => `<th>${s.nombre}</th>`).join('')}</tr>` +
-      filas.map((i) => `<tr><td>${sig(t[i])}</td>${valores.map((v) => `<td>${sig(v[i])}</td>`).join('')}</tr>`).join('');
+      filas.map((i) => `<tr><td>${sig(t[i])}</td>${valores.map((v) => `<td>${v[i] === null ? '–' : sig(v[i])}</td>`).join('')}</tr>`).join('');
   }
   marcar(i) {
     const x = this.x(this.t[i]);
     this.cursor.setAttribute('x1', x); this.cursor.setAttribute('x2', x);
-    this.puntos.forEach((p, n) => { p.setAttribute('cx', x); p.setAttribute('cy', this.y(this.valores[n][i])); });
-    this.leyenda.innerHTML = this.series.map((s, n) => `<span><i style="background:${s.color}"></i>${s.nombre} ${sig(Math.abs(this.valores[n][i]) < this.nulo ? 0 : this.valores[n][i])}</span>`).join('');
+    this.puntos.forEach((p, n) => { const v = this.valores[n][i]; p.style.display = v === null ? 'none' : ''; if (v === null) return; p.setAttribute('cx', x); p.setAttribute('cy', this.y(v)); });
+    this.leyenda.innerHTML = this.series.map((s, n) => `<span><i style="background:${s.color}"></i>${s.nombre} ${this.valores[n][i] === null ? '–' : sig(Math.abs(this.valores[n][i]) < this.nulo ? 0 : this.valores[n][i])}</span>`).join('');
   }
 }

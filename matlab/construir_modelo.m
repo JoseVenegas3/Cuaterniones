@@ -1,5 +1,5 @@
 function construir_modelo()
-%CONSTRUIR_MODELO Genera actitud_satelite.slx y adcs_completo.slx desde cero.
+%CONSTRUIR_MODELO Genera actitud_satelite.slx, adcs_completo.slx y mision_completa.slx.
 %   Leer este archivo es una buena forma de entender el modelo: cada línea
 %   agrega un bloque o una conexión. Dentro del modelo los cuaterniones usan
 %   la convención de MathWorks (escalar primero); las funciones .m usan la de
@@ -63,6 +63,7 @@ set_param(m, 'Creator', 'cuaterniones-adcs', 'ModifiedByFormat', 'cuaterniones-a
 save_system(m, fullfile(aqui, [m '.slx']));
 close_system(m, 0);
 adcs_completo(aqui);
+mision_completa(aqui);
 end
 
 % ---------------------------------------------------------------------------
@@ -120,6 +121,61 @@ end
 add_block('simulink/Sinks/Scope', [m '/Sesgo estimado'], 'Position', [500 330 530 360]);
 add_block('simulink/Sinks/Scope', [m '/Incertidumbre (1 sigma)'], 'Position', [440 400 470 430]);
 conectar(m, {'Estimador/3','Sesgo estimado/1'; 'Estimador/4','Incertidumbre (1 sigma)/1'});
+set_param(m, 'Creator', 'cuaterniones-adcs', 'ModifiedByFormat', 'cuaterniones-adcs');
+save_system(m, fullfile(aqui, [m '.slx']));
+close_system(m, 0);
+end
+
+% ---------------------------------------------------------------------------
+function mision_completa(aqui)
+% Del despliegue a la foto. Planta continua; sensores, software de vuelo y
+% actuadores corren cada P.Ts segundos.
+m = 'mision_completa';
+if bdIsLoaded(m), close_system(m, 0); end
+new_system(m); load_system(m);
+set_param(m, 'SolverType', 'Fixed-step', 'Solver', 'ode4', 'FixedStep', 'P.paso', ...
+    'StopTime', 'P.duracion', 'SaveOutput', 'off', 'SaveTime', 'off', ...
+    'SignalLogging', 'on', 'SignalLoggingName', 'logsout', 'ReturnWorkspaceOutputs', 'on', ...
+    'PreLoadFcn', "if ~exist('P','var') || ~isfield(P,'nodo0'), P = cargar_mision(); end");
+add_block('simulink/Sources/Clock', [m '/Reloj'], 'Position', [560 440 590 470]);
+fcn(m, 'Sensores', [60 100 200 240], {'function m = fcn(q_ml, w, giro, P)'
+    '% Giróscopo, magnetómetro, sensor solar y rastreador, con sus fallas'
+    'persistent k beta previo'
+    'if isempty(k), k = 0; beta = zeros(3,1); previo = zeros(3,1); end'
+    '[m, beta] = sensores_mision(k, [q_ml(2:4); q_ml(1)], w, giro - previo, beta, P.ruido(k+1,:)'', P);'
+    'previo = giro; k = k + 1;'}, {'m','15'}, 'P.Ts');
+fcn(m, 'Software de vuelo', [290 90 450 270], {'function [L_pedido, m_pedido, modo, q_est, beta_est, sigma, nis] = fcn(m, h, P)'
+    '% Estimador, modos de vuelo, vigilancia y control: ver software_mision.m'
+    'persistent k S'
+    'if isempty(k), k = 0; S = estado_mision(); end'
+    '[S, L_pedido, m_pedido] = software_mision(S, k, m, h, P);'
+    'k = k + 1;'
+    'modo = S.modo; q_est = S.q; beta_est = S.beta; sigma = sqrt(diag(S.C)); nis = S.nis;'}, ...
+    {'m','15'; 'q_est','4'; 'sigma','6'; 'modo','1'; 'nis','1'}, 'P.Ts');
+fcn(m, 'Actuadores', [560 90 700 220], {'function [L_rueda, m_real] = fcn(L_pedido, m_pedido, h, P)'
+    '% Límites y fallas de ruedas y magnetorques'
+    'persistent k'
+    'if isempty(k), k = 0; end'
+    '[L_rueda, m_real] = actuadores_mision(k*P.Ts, L_pedido, m_pedido, h, P);'
+    'k = k + 1;'}, cell(0,2), 'P.Ts');
+fcn(m, 'Entorno', [780 330 920 440], {'function L_ext = fcn(t, q_ml, m_real, P)'
+    '% Gradiente de gravedad y torque magnético sobre la actitud real'
+    'L_ext = torque_externo(t, [q_ml(2:4); q_ml(1)], m_real, P);'});
+dinamica(m, [1000 100 1130 240]);
+cinematica(m, [1220 90 1340 170]);
+add_block('simulink/Continuous/Integrator', [m '/Ángulo del giróscopo'], 'InitialCondition', '[0;0;0]', 'Position', [1250 230 1290 270]);
+add_block('simulink/Sinks/Scope', [m '/Modo de vuelo'], 'Position', [500 330 530 360]);
+add_block('simulink/Sinks/Scope', [m '/Residuos'], 'Position', [500 390 530 420]);
+conectar(m, {'Sensores/1','Software de vuelo/1'; 'Software de vuelo/1','Actuadores/1'; 'Software de vuelo/2','Actuadores/2'
+    'Software de vuelo/3','Modo de vuelo/1'; 'Software de vuelo/7','Residuos/1'
+    'Actuadores/1','Dinámica/1'; 'Entorno/1','Dinámica/2'; 'Dinámica/1','Cinemática/1'; 'Dinámica/1','Ángulo del giróscopo/1'
+    'Dinámica/2','Software de vuelo/2'; 'Dinámica/2','Actuadores/3'
+    'Reloj/1','Entorno/1'; 'Cinemática/1','Entorno/2'; 'Actuadores/2','Entorno/3'
+    'Cinemática/1','Sensores/1'; 'Dinámica/1','Sensores/2'; 'Ángulo del giróscopo/1','Sensores/3'});
+registrar(m, 'Cinemática', 1, 'q'); registrar(m, 'Dinámica', 1, 'w'); registrar(m, 'Dinámica', 2, 'h');
+for s = {3, 4, 5, 6, 7; 'modo', 'q_est', 'beta_est', 'sigma', 'nis'}
+    registrar(m, 'Software de vuelo', s{1}, s{2});
+end
 set_param(m, 'Creator', 'cuaterniones-adcs', 'ModifiedByFormat', 'cuaterniones-adcs');
 save_system(m, fullfile(aqui, [m '.slx']));
 close_system(m, 0);

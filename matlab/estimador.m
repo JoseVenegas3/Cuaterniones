@@ -11,6 +11,6 @@ if k == 0
     q = qQ; beta = zeros(3,1); w = m(1:3);
     C = [inv(F), zeros(3); zeros(3), P.sigmaSesgo0^2*eye(3)];
 else
-    [q, beta, C, w] = mekf(q, beta, C, m, k, P);
+    [q, beta, C, w] = mekf(q, beta, C, m, B, P);
 end
 end

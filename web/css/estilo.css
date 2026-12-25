@@ -175,8 +175,54 @@ summary { cursor: pointer; }
 .glosario dd { margin: 0; }
 @media (max-width: 860px) { .progreso { position: static; } }
 @media (max-width: 700px) {
-  .barra { gap: .2rem .9rem; justify-content: space-between; font-size: .98rem; }
-  .barra strong { flex-basis: 100%; }
+  .barra { gap: .2rem .7rem; justify-content: space-between; font-size: .98rem; }
+  .barra strong { flex: 1 0 calc(100% - 5rem); }
+  .barra a { order: 2; }
+  .barra a:last-child { order: 1; }
   .glosario { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
   .glosario dd { margin-bottom: .7rem; }
 }
+
+/* ---- Misión ---- */
+.texto .barra strong { flex-basis: 100%; }
+.vuelo .visor { height: clamp(24rem, 66vh, 42rem); }
+.vuelo .lado { grid-template-rows: auto minmax(0, 1fr); height: clamp(24rem, 66vh, 42rem); }
+#estado { display: grid; gap: .5rem; }
+.vistas { position: absolute; z-index: 1; top: 1rem; left: 1rem; border: 0; margin: 0; padding: 0; display: flex; }
+.vistas label { position: relative; cursor: pointer; }
+.vistas input { position: absolute; inset: 0; opacity: 0; }
+.vistas span { display: block; padding: .3rem .9rem; border: 1.5px solid var(--tinta); background: var(--escena); font-weight: 600; }
+.vistas label:first-of-type span { border-radius: 999px 0 0 999px; border-right: 0; }
+.vistas label:last-of-type span { border-radius: 0 999px 999px 0; }
+.vistas input:checked + span { background: var(--tinta); color: #fff; }
+.vistas input:focus-visible + span { outline: 3px solid var(--z); outline-offset: 2px; }
+.calculando { position: absolute; top: 1rem; right: 1rem; padding: .3rem .9rem; border-radius: 999px; background: var(--w-t); color: #fff; font-weight: 600; }
+.calculando[hidden] { display: none; }
+.bitacora { position: relative; list-style: none; margin: 0; padding: 0; overflow-y: auto; border-top: 1px solid var(--linea); }
+.bitacora button { display: grid; grid-template-columns: 6.2rem 1fr; gap: .6rem; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--linea); background: none; padding: .55rem .6rem; cursor: pointer; }
+.bitacora button:hover { background: var(--suave); }
+.bitacora button:focus-visible { outline-offset: -3px; }
+.bitacora [aria-current] button { background: var(--escena); box-shadow: inset 4px 0 0 var(--w); }
+.bitacora time { font-variant-numeric: tabular-nums; color: var(--tinta-2); }
+.bitacora b { font-weight: 600; }
+.bitacora small { display: block; font-size: .95rem; color: var(--tinta-2); }
+.linea { display: grid; gap: 1rem; }
+.franjas { position: relative; display: grid; gap: 3px; cursor: pointer; padding-top: 1.5rem; touch-action: pan-y; user-select: none; }
+.franja { position: relative; height: 1.9rem; background: var(--suave); border-radius: 3px; overflow: hidden; }
+.franja span { position: absolute; top: 0; bottom: 0; padding: .15rem .5rem; color: #fff; font-weight: 600; white-space: nowrap; overflow: hidden; border-right: 2px solid var(--fondo); font-size: .95rem; }
+.franja .dia { background: #f0dcb4; color: var(--tinta); }
+.franja .noche { background: #3a4767; }
+.franja .pasada { background: var(--z); padding: 0; min-width: 4px; }
+.franja em { position: absolute; left: .5rem; top: .15rem; font-style: normal; font-size: .95rem; color: var(--tinta-2); }
+.franjas > i { position: absolute; top: 1.2rem; bottom: 0; width: 2px; margin-left: -1px; background: var(--tinta); pointer-events: none; }
+.franjas > .marca-falla { background: var(--x); }
+.marca-falla b { position: absolute; top: -1.35rem; left: 0; transform: translateX(-50%); font: 600 .95rem 'Familjen Grotesk', sans-serif; color: var(--x-t); }
+.foto { display: grid; grid-template-columns: minmax(10rem, 17rem) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.foto text { font: 5px 'Familjen Grotesk', sans-serif; fill: var(--tinta); }
+.foto svg { width: 100%; display: block; }
+@media (max-width: 860px) {
+  .vuelo .visor { height: 50vh; }
+  .vuelo .lado { height: auto; }
+  .bitacora { max-height: 17rem; }
+}
+@media (max-width: 520px) { .foto { grid-template-columns: minmax(0, 1fr); } .franja span, .franja em { font-size: .75rem; padding: .25rem .15rem; } }

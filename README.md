@@ -1,11 +1,12 @@
 # De los cuaterniones a la actitud de un satélite
 
-Material para entender la actitud de satélites (ADCS) desde cero, en cuatro partes que comparten las mismas ecuaciones:
+Material para entender la actitud de satélites (ADCS) desde cero, en cinco partes que comparten las mismas ecuaciones:
 
 1. **[Lecciones interactivas](https://josevenegas3.github.io/Cuaterniones/)** sobre cuaterniones: manipulas una escena 3D mientras lees y cada paso tiene una misión que se verifica sola.
 2. **[Laboratorio de actitud](https://josevenegas3.github.io/Cuaterniones/laboratorio.html)**: un CubeSat 6U con cuatro escenarios y un diagrama de bloques que une cada ecuación con su bloque de Simulink.
 3. **[Estimación con sensores](https://josevenegas3.github.io/Cuaterniones/estimacion.html)**: el mismo satélite, pero ahora tiene que deducir su actitud con giróscopo, magnetómetro, sensor solar y rastreador de estrellas. Compara TRIAD, el método q y un filtro de Kalman multiplicativo (MEKF), con eclipses y fallas.
-4. **Modelos de Simulink y guías**: el mismo sistema en MATLAB, Simulink y Aerospace Blockset, más una introducción a MBSE, Capella y ARCADIA.
+4. **[Misión completa](https://josevenegas3.github.io/Cuaterniones/mision.html)**: cuatro horas de vuelo, desde el despliegue hasta una foto de Santiago. Incluye frenado magnético, paneles al Sol, descarga de ruedas, eclipses, modo seguro y fallas que tú provocas.
+5. **Modelos de Simulink y guías**: el mismo sistema en MATLAB, Simulink y Aerospace Blockset, más una introducción a MBSE, Capella y ARCADIA.
 
 El método sigue a [Visualizing quaternions](https://eater.net/quaternions), de Grant Sanderson y Ben Eater: primero *qué* hacen, después *cómo* y *por qué*, subiendo una dimensión a la vez. Los textos, las escenas y el código son originales.
 
@@ -29,9 +30,9 @@ S = simular_simulink(P);
 plot(S.t, rad2deg(S.w)), grid on
 ```
 
-Para el lazo con sensores y estimador: `P = cargar_adcs(); S = simular_adcs_simulink(P);`.
+Para el lazo con sensores y estimador: `P = cargar_adcs(); S = simular_adcs_simulink(P);`. Para la misión: `P = cargar_mision(); S = simular_mision_simulink(P);`.
 
-`open actitud_satelite` y `open adcs_completo` abren los modelos. Se hizo con MATLAB R2026b, Simulink, Aerospace Blockset y Aerospace Toolbox. Los ejercicios guiados están en `matlab/ejemplos`.
+`open actitud_satelite`, `open adcs_completo` y `open mision_completa` abren los modelos. Se hizo con MATLAB R2026b, Simulink, Aerospace Blockset y Aerospace Toolbox. Los ejercicios guiados están en `matlab/ejemplos`.
 
 ![Modelo de Simulink](documentos/img/simulink-general.png)
 
@@ -68,28 +69,36 @@ Coincidir no basta en un filtro, porque tres copias pueden compartir un error. P
 
 Son valores RMS de un solo vuelo; `node herramientas/resumen_adcs.mjs` los reproduce.
 
+### La misión completa
+
+`verificar_mision` compara los tres lenguajes en el vuelo nominal y con cada una de las cuatro fallas. Los modos de vuelo coinciden en todas las muestras comparadas, una cada 100 s, y la actitud difiere a lo más 2,6·10⁻⁵ °. La excepción es la falla de los magnetorques, con 5,9·10⁻⁴ °: el satélite gira a 7 °/s durante cuatro horas y Simulink normaliza el cuaternión de otra manera. Con medio paso, esa diferencia baja a 1,2·10⁻⁵ °.
+
+`npm test` revisa además la órbita con J2 contra una integración numérica, la posición del Sol en equinoccio y solsticio, y el resultado de cada falla salvo las del rastreador y los magnetorques.
+
+`verificar_entorno` mide cuánto se simplifica el ambiente. En estas cuatro horas, el dipolo inclinado se aparta del IGRF completo 11° RMS en dirección, con un máximo de 33°, y 26 % en intensidad. Los sensores y el filtro usan el mismo dipolo, así que la misión no incluye el error que tendría un magnetómetro real con ese modelo.
+
 Que las versiones coincidan demuestra que las ecuaciones están bien resueltas, no que el modelo sea un satélite real.
 
 ## Qué no modela
 
 - **Sensores reales.** Tienen ruido blanco y sesgo en el giróscopo, pero no desalineación, factor de escala, retardos, albedo ni campo de visión. En el laboratorio el control todavía conoce la actitud exacta.
-- **Ambiente detallado.** La órbita es circular, el campo es un dipolo alineado con el eje terrestre y no hay arrastre, presión solar ni J2.
+- **Ambiente detallado.** La órbita es circular, no hay arrastre ni presión solar. En el laboratorio y en Estimación el campo es un dipolo alineado con el eje terrestre; la misión usa uno inclinado y agrega el giro del plano orbital por J2.
 - **Satélite real.** Es una caja rígida homogénea, con ruedas ideales alineadas con los ejes principales. Los parámetros son verosímiles, no los de una misión.
 
 ## Estructura
 
 ```
-web/          lecciones, laboratorio y estimación; el núcleo matemático está en web/js/nucleo
+web/          lecciones, laboratorio, estimación y misión; el núcleo matemático está en web/js/nucleo
 matlab/       funciones, modelos de Simulink, verificación y ejercicios
 documentos/   plan de estudio y guías
 pruebas/      pruebas del núcleo (npm test)
-herramientas/ servidor local y exportación de referencias
+herramientas/ servidor local, exportación de referencias, mapa y resúmenes
 ```
 
-Los parámetros de los escenarios viven solo en `web/escenarios.json`; MATLAB lee ese mismo archivo. Si lo cambias, ejecuta `npm run referencia` antes de `verificar_todo` y `verificar_adcs`.
+Los parámetros de los escenarios viven solo en `web/escenarios.json`; MATLAB lee ese mismo archivo. Si lo cambias, ejecuta `npm run referencia` antes de `verificar_todo`, `verificar_adcs` y `verificar_mision`.
 
 ## Referencia y licencia
 
 F. L. Markley y J. L. Crassidis, *Fundamentals of Spacecraft Attitude Determination and Control*, Springer, 2014.
 
-Código bajo licencia MIT. Incluye [three.js](https://threejs.org) (MIT) y las fuentes Familjen Grotesk y STIX Two (OFL). Es un proyecto personal de estudio y no representa a ninguna institución.
+Código bajo licencia MIT. Incluye [three.js](https://threejs.org) (MIT) y las fuentes Familjen Grotesk y STIX Two (OFL). El mapa de la Tierra se dibujó a partir del relieve `topo.mat` que trae MATLAB. Es un proyecto personal de estudio y no representa a ninguna institución.

@@ -43,5 +43,15 @@
       "magSigma": 3e-7, "solSigmaGrados": 0.1,
       "estrellasSigmaSegundos": [10, 10, 60], "estrellasGiroMaxGrados": 1
     }
+  },
+  "mision": {
+    "duracion": 14400, "Ts": 1, "subpasos": 4, "semilla": 2027,
+    "inicioUTC": [2027, 1, 4, 12, 0, 0], "horaNodo": 10.5, "u0Grados": 220, "J2": 1.08262668e-3,
+    "radioIGRF": 6371200, "dipoloTierra": [-1410.3e-9, 4545.5e-9, -29350.0e-9],
+    "sitioGrados": [-33.45, -70.67],
+    "w0Grados": [5.7, -4.6, 6.8], "q0": [0.3, -0.5, 0.2, 0.7],
+    "wn": 0.15, "zeta": 0.9, "giroMaxGrados": 2, "kFrenado": 3e-4, "kDescarga": 2e-3,
+    "umbralFrenadoGrados": 0.5, "dipoloResidual": [0.01, -0.01, 0.01],
+    "descarga": 1, "vigilancia": 1, "falla": 0, "tFalla": 7000, "saltoSesgoGrados": 1
   }
 }

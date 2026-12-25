@@ -71,12 +71,43 @@ Ejercicios:
 
 `verificar_adcs` compara los tres lenguajes en los cinco experimentos de la página.
 
-## 5. Subir la fidelidad con el Aerospace Blockset
+## 5. La misión: `mision_completa.slx`
+
+Cuatro horas, desde que el satélite sale del cohete hasta que fotografía Santiago:
+
+![Misión completa](img/simulink-mision.png)
+
+| Bloque | Qué hace | Archivo |
+|---|---|---|
+| Sensores | Mide con ruido, sombra y fallas | `sensores_mision.m`, `medir.m` |
+| Software de vuelo | Estima, elige el modo, vigila y controla | `software_mision.m`, `referencia_mision.m` |
+| Actuadores | Aplica límites y fallas | `actuadores_mision.m` |
+| Entorno | Torques magnético y de gravedad | `torque_externo.m`, `entorno_mision.m` |
+
+```matlab
+P = cargar_mision(1, 7000);        % se traba la rueda y a los 7000 s
+S = simular_mision_simulink(P);
+stairs(S.t/3600, S.modo)           % 0 frenar, 1 al Sol, 2 a Santiago, 3 seguro
+```
+
+**El software solo ve lo que vería a bordo.** Recibe las mediciones y el momento de las ruedas, y conoce la hora y la órbita. Nunca recibe la actitud real ni un aviso de falla: la deduce, igual que un satélite.
+
+**Las ruedas guardan, los magnetorques sacan.** Un torque externo pequeño y constante llena las ruedas en horas. Por eso los magnetorques trabajan siempre un poco, aunque el apuntamiento lo hagan las ruedas.
+
+Ejercicios:
+
+1. Pon `P.descarga = 0` y `P.dipoloResidual = 0.2*[1;-1;1]`. Grafica `S.h` y encuentra cuándo se llena la primera rueda.
+2. Provoca la falla 2 a los 13 000 s con `P.vigilancia` en 0 y en 1. Compara `S.nis` en ambos casos.
+3. Con la falla 4 a los 600 s el satélite nunca deja de girar. Agrega en `software_mision.m` una regla que use las ruedas. ¿Caben los 7 °/s en su momento máximo?
+
+`verificar_mision` compara los tres lenguajes y `verificar_entorno` mide las simplificaciones del ambiente.
+
+## 6. Subir la fidelidad con el Aerospace Blockset
 
 | Simplificación de aquí | Bloque que la reemplaza |
 |---|---|
 | Órbita circular | Orbit Propagator |
-| Dipolo magnético | International Geomagnetic Reference Field |
+| Dipolo magnético, alineado o inclinado | International Geomagnetic Reference Field |
 | Dinámica y cinemática propias | Attitude Dynamics, o Spacecraft Dynamics (órbita y actitud juntas) |
 | Referencia fija | Attitude Profile (Nadir Pointing, Sun Tracking o Geographic Pointing) |
 

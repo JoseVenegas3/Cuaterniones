@@ -114,12 +114,13 @@ export function propagarMEKF(f, wMedida, dt, s) {
 
 /** Cada medida trae H (3×3, respecto de δϑ), el residuo y, y sus varianzas R (3). */
 export function actualizarMEKF(f, medidas) {
-  let P = f.P, dx = [0, 0, 0, 0, 0, 0];
+  let P = f.P, dx = [0, 0, 0, 0, 0, 0], nis = 0;
   for (const { H, y, R } of medidas) {
     const H6 = H.map((h) => [...h, 0, 0, 0]), PHt = matmul(P, transpuesta(H6));
     const S = matmul(H6, PHt).map((h, i) => h.map((v, j) => v + (i === j ? R[i] : 0)));
-    const K = matmul(PHt, inversa3(S));
-    dx = suma(dx, matvec(K, resta(y, matvec(H6, dx))));
+    const Si = inversa3(S), K = matmul(PHt, Si), v = resta(y, matvec(H6, dx));
+    nis += punto(v, matvec(Si, v)); // residuo en unidades de lo esperado
+    dx = suma(dx, matvec(K, v));
     const M = mas(eye(6), matmul(K, H6), -1);
     // Forma de Joseph: mantiene P simétrica y positiva.
     P = mas(matmul(matmul(M, P), transpuesta(M)), matmul(K.map((k) => k.map((v, j) => v * R[j])), transpuesta(K)));
@@ -127,7 +128,7 @@ export function actualizarMEKF(f, medidas) {
   // Reinicio: el error estimado pasa al cuaternión y δϑ vuelve a cero.
   const q = unitario(suma(f.q, escalar(0.5, producto([dx[0], dx[1], dx[2], 0], f.q))));
   const beta = suma(f.beta, dx.slice(3));
-  return { ...f, q, beta, P, w: suma(f.w ?? [0, 0, 0], resta(f.beta, beta)) };
+  return { ...f, q, beta, P, nis, w: suma(f.w ?? [0, 0, 0], resta(f.beta, beta)) };
 }
 
 export const medidaVector = (q, b, r, sigma) => {
@@ -150,6 +151,29 @@ export function miraCamara(q, qRef) {
   return { angulo: Math.atan2(r, z), direccion: r < 1e-15 ? [0, 0] : [x / r, y / r] };
 }
 
+// ---- Sensores ----------------------------------------------------------------------
+/** Mediciones de la muestra k. giro: integral de ω en el último intervalo; z: 15 normales estándar. */
+export function medir(k, q, w, giro, beta, z, Bi, sol, usarEstrellas, Ts, s) {
+  let wGiro;
+  if (k === 0) {
+    beta = escalar(s.sesgoInicialGrados * GRADO, z.slice(0, 3));
+    wGiro = suma(w, beta);
+  } else {
+    // Giróscopo integrador con sesgo de camino aleatorio (modelo de Farrenkopf).
+    const previa = beta;
+    beta = suma(beta, escalar(s.giroSigmaU * Math.sqrt(Ts), z.slice(3, 6)));
+    const sg = Math.sqrt(s.giroSigmaV ** 2 / Ts + (s.giroSigmaU ** 2 * Ts) / 12);
+    wGiro = [0, 1, 2].map((i) => giro[i] / Ts + (previa[i] + beta[i]) / 2 + sg * z[i]);
+  }
+  const A = matrizActitud(q), B = norma(Bi);
+  const bMag = suma(matvec(A, escalar(1 / B, Bi)), escalar(s.magSigma / B, z.slice(6, 9)));
+  const bSol = unitario(suma(matvec(A, sol), escalar(s.solSigmaGrados * GRADO, z.slice(9, 12))));
+  const dE = [0, 1, 2].map((i) => s.estrellasSigmaSegundos[i] * SEGUNDO * z[12 + i]);
+  const qEst = unitario(producto([...escalar(0.5, dE), 1], q));
+  const hayEst = !!usarEstrellas && norma(w) < s.estrellasGiroMaxGrados * GRADO && k > 0;
+  return { beta, wGiro, bMag, bSol, qEst, hayEst };
+}
+
 // ---- Lazo completo ---------------------------------------------------------------
 /** Planta continua (RK4) + sensores, estimador y control muestreados cada Ts. */
 export function simularADCS(cfg, sat, orb, ruido) {
@@ -161,27 +185,17 @@ export function simularADCS(cfg, sat, orb, ruido) {
   const kR = 1 / cfg.confianza; // confianza > 1: el filtro cree que los sensores son mejores de lo que son
 
   let x = [...unitario(cfg.q0), ...cfg.w0, 0, 0, 0, 0, 0, 0]; // q, ω, h, ∫ω dt
-  let beta = escalar(s.sesgoInicialGrados * GRADO, ruido[0].slice(0, 3));
-  let filtro = null, wGiro = suma(cfg.w0, beta), qTriad = null, qQ = null;
+  let beta = [0, 0, 0], filtro = null, wGiro, qTriad = null, qQ = null;
   const filas = [];
 
   for (let k = 0; k <= N; k++) {
     const t = k * Ts, z = ruido[k], amb = ambiente(t, orb);
-    if (k > 0) {
-      // Giróscopo integrador con sesgo de camino aleatorio (modelo de Farrenkopf).
-      const previa = beta;
-      beta = suma(beta, escalar(s.giroSigmaU * Math.sqrt(Ts), z.slice(3, 6)));
-      const sg = Math.sqrt(s.giroSigmaV ** 2 / Ts + (s.giroSigmaU ** 2 * Ts) / 12);
-      wGiro = [0, 1, 2].map((i) => x[10 + i] / Ts + (previa[i] + beta[i]) / 2 + sg * z[i]);
-    }
-    const q = x.slice(0, 4), w = x.slice(4, 7), A = matrizActitud(q);
+    const q = x.slice(0, 4), w = x.slice(4, 7);
     const B = norma(amb.B), rB = escalar(1 / B, amb.B), sMag = s.magSigma / B;
-    const bMag = suma(matvec(A, rB), escalar(sMag, z.slice(6, 9)));
     const haySol = !(t >= cfg.eclipseDesde && t < cfg.eclipseHasta);
-    const bSol = unitario(suma(matvec(A, sol), escalar(sSol, z.slice(9, 12))));
-    const hayEst = !!cfg.usarEstrellas && norma(w) < s.estrellasGiroMaxGrados * GRADO && k > 0;
-    const dE = [0, 1, 2].map((i) => sEst[i] * z[12 + i]);
-    const qEst = unitario(producto([...escalar(0.5, dE), 1], q));
+    const med = medir(k, q, w, x.slice(10, 13), beta, z, amb.B, sol, cfg.usarEstrellas, Ts, s);
+    const { bMag, bSol, qEst, hayEst } = med;
+    beta = med.beta; wGiro = med.wGiro;
 
     if (haySol) {
       const uMag = unitario(bMag);

@@ -31,3 +31,5 @@ Si te atrasas, conserva este orden de prioridad: convenciones, Simulink, control
 ## Después
 
 Lo que sigue en el libro es determinar la actitud con sensores (capítulos 4 a 6). La página [Estimación](https://josevenegas3.github.io/Cuaterniones/estimacion.html) lo muestra funcionando y `adcs_completo.slx` es el mismo sistema en Simulink. Para aprenderlo de verdad, escribe tu propio TRIAD con dos vectores ruidosos y compáralo con `triad.m`.
+
+La página [Misión](https://josevenegas3.github.io/Cuaterniones/mision.html) junta todo en un vuelo de cuatro horas. Sirve también para practicar una conversación de trabajo: elige una falla, predice qué hará el satélite, compruébalo y propón un cambio en `software_mision.m`.

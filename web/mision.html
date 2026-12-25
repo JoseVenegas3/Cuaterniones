@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La misión completa</title>
+<meta name="description" content="Cuatro horas de un CubeSat: despliegue, frenado magnético, orientación al Sol, foto de Santiago y fallas que tú provocas.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/mision.js"></script>
+</head>
+<body>
+<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="estimacion.html">Estimación</a><a href="mision.html" aria-current="page">Misión</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código</a></nav>
+<main class="lab">
+  <header class="lab-cabeza">
+    <h1>Cuatro horas para una foto</h1>
+    <p>Un CubeSat sale del cohete dando vueltas a 10 °/s. Tiene que frenar, encontrar el Sol y estar mirando a Santiago cuando pase por encima. Nadie lo maneja: decide solo, con sus sensores. Tú puedes romperle algo.</p>
+    <fieldset class="casos" aria-label="Vuelo"></fieldset>
+  </header>
+  <div id="pregunta"></div>
+  <section class="mesa vuelo" aria-label="Vuelo">
+    <div class="visor">
+      <fieldset class="vistas" aria-label="Vista"><label><input type="radio" name="vista" value="orbita" checked><span>Órbita</span></label><label><input type="radio" name="vista" value="satelite"><span>Satélite</span></label></fieldset>
+      <div class="lectura"></div><div class="calculando" role="status">Calculando la misión…</div>
+    </div>
+    <div class="lado">
+      <div id="estado"></div>
+      <ol class="bitacora" id="bitacora" aria-label="Bitácora: toca un suceso para ir a él"></ol>
+    </div>
+  </section>
+  <section class="linea" aria-label="Línea de tiempo">
+    <div class="repro"><button class="boton lleno" id="play" type="button">Reproducir</button><label class="control"><span>Tiempo desde el despliegue</span><output id="reloj"></output><input type="range" id="tiempo" min="0" value="0"></label></div>
+    <div class="franjas" id="franjas"></div>
+  </section>
+  <section class="dos" aria-label="Resultado y fallas">
+    <section><h2>La foto</h2><div class="foto"><svg id="foto" viewBox="-60 -60 120 120" role="img"></svg><p id="foto-texto" role="status"></p></div></section>
+    <section><h2>Cambia el vuelo</h2><div class="parametros" id="parametros"></div><p><button class="boton" id="original" type="button">Valores originales</button></p></section>
+  </section>
+  <section class="graficos" id="graficos" aria-label="Telemetría"></section>
+  <section style="display:grid;gap:1.4rem" aria-labelledby="t-modos">
+    <h2 id="t-modos">Cómo decide el satélite</h2>
+    <ol class="ciclo">
+      <li><h3>Frenar</h3><p>Solo usa magnetorques y giróscopo. Termina cuando gira a menos de 0,5 °/s y ve el Sol, porque necesita dos vectores para saber dónde está.</p><span class="mate-bloque"><b>m</b> = (<i>k</i>/|<i>B</i>|) <b>ω</b> × <b>b</b></span></li>
+      <li><h3>Paneles al Sol</h3><p>Apunta <span class="mate i">x′</span> al Sol con las ruedas. Mientras tanto, los magnetorques les quitan de a poco el momento que acumulan.</p><span class="mate-bloque"><b>m</b> = (<i>k</i><sub>h</sub>/|<i>B</i>|) <b>h</b> × <b>b</b></span></li>
+      <li><h3>Cámara a Santiago</h3><p>Cuando la ciudad asoma en el horizonte, la sigue con <span class="mate k">z′</span>. El blanco se mueve, así que el control se adelanta con la velocidad y la aceleración que calcula de la órbita.</p><span class="mate-bloque"><b>L</b> = <i>J</i><b>α</b><sub>ref</sub> − 2<i>ζω<sub>n</sub>J</i>(<b>ω</b> − <b>ω</b><sub>ref</sub> + <b>ω</b><sub>c</sub>) + <b>ω</b> × <b>H</b> − <b>m</b> × <b>B</b></span></li>
+      <li><h3>Modo seguro</h3><p>Si pasa un minuto a más de 10° de donde debería, apaga las ruedas, frena con magnetorques y espera órdenes. Antes de eso, si los residuos del filtro no calzan, vuelve a estimar desde cero.</p></li>
+    </ol>
+    <h3>Repetirlo en Simulink</h3><p>El modelo <code>mision_completa.slx</code> corre este mismo vuelo, con tus cambios.</p>
+    <pre><code id="codigo"></code></pre><p><button class="boton" id="copiar" type="button">Copiar código</button></p>
+    <details><summary>Qué tan real es</summary><p style="max-width:48rem;margin-top:.8rem">La fecha, el Sol, la rotación de la Tierra y el giro del plano orbital por el achatamiento terrestre son reales. El campo magnético es un dipolo inclinado: se aparta unos 11° del modelo IGRF completo, y más cerca de Sudamérica. No hay arrastre, las ruedas no vibran y el rastreador de estrellas no se encandila. El satélite y los parámetros son inventados. En la vista de órbita, el satélite está muy agrandado.</p></details>
+  </section>
+</main>
+</body>
+</html>
