@@ -33,6 +33,10 @@ export class Visor {
     this.mirar([5, -5.5, 3.2]);
     this.medir();
   }
+  iluminar(sol, directa, ambiente) {
+    const [hemi, luz] = this.escena.children.filter((o) => o.isLight);
+    hemi.intensity = ambiente; luz.intensity = directa; luz.position.set(...sol.map((x) => 6 * x));
+  }
   describir(texto) { this.lienzo.setAttribute('aria-label', texto); }
   medir() {
     const { clientWidth: w, clientHeight: h } = this.caja;
@@ -118,6 +122,25 @@ export class Visor {
       palo.scale.y = c; palo.position.y = c / 2; punta.position.y = c + radio * 4;
     };
     return g;
+  }
+  /** Trozo de esfera en torno a una dirección: casquete.poner(dirección, ángulo en radianes, radio). */
+  casquete(grupo, color, opacidad) {
+    const m = new T.Mesh(new T.SphereGeometry(1, 8, 8), new T.MeshBasicMaterial({ color, transparent: true, opacity: opacidad, side: T.DoubleSide, depthWrite: false }));
+    const Y = new T.Vector3(0, 1, 0); let previo = 0;
+    grupo.add(m);
+    m.poner = (dir, ang, radio) => {
+      if (ang !== previo) { m.geometry.dispose(); m.geometry = new T.SphereGeometry(1, 72, 36, 0, 2 * Math.PI, 0, ang); previo = ang; }
+      m.scale.setScalar(radio); m.quaternion.setFromUnitVectors(Y, new T.Vector3(...dir));
+    };
+    return m;
+  }
+  /** Cono con la punta en el origen. */
+  cono(grupo, color, opacidad, dir, ang, largo) {
+    const g = new T.ConeGeometry(largo * Math.tan(ang), largo, 48, 1, true); g.translate(0, -largo / 2, 0);
+    const m = new T.Mesh(g, new T.MeshBasicMaterial({ color, transparent: true, opacity: opacidad, side: T.DoubleSide, depthWrite: false }));
+    m.apuntar = (d) => m.quaternion.setFromUnitVectors(new T.Vector3(0, -1, 0), new T.Vector3(...d));
+    m.apuntar(dir); grupo.add(m);
+    return m;
   }
   triada(grupo, largo, clase, sufijo = '', radio = 0.025, sinX = false) {
     ['x', 'y', 'z'].forEach((n, i) => {

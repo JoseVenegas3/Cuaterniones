@@ -38,8 +38,10 @@ console.log('variantes', muestras.length, 'muestras');
 const { mision } = JSON.parse(await readFile(new URL('web/escenarios.json', base)));
 const zM = generarRuido(mision.duracion / mision.Ts + 1, mision.semilla);
 const tFalla = [7000, 7000, 12800, 7000, 600];
-const vuelos = tFalla.flatMap((tf, falla) => simularMision({ ...mision, falla, tFalla: tf }, adcs.sensores, satelite, orbita, zM).filas
-  .filter((_, k) => k % 100 === 0).map((f) => [falla, f.t, ...f.q, ...f.w, ...f.h, f.modo, f.qEst ? 1 : 0, ...(f.qEst ?? [0, 0, 0, 1]), tf]));
+// El caso 5 es el vuelo sin fallas con un rastreador que se encandila.
+const casosM = [...tFalla.map((tf, falla) => ({ falla, tFalla: tf })), { encandila: 1 }];
+const vuelos = casosM.flatMap((c, falla) => simularMision({ ...mision, ...c }, adcs.sensores, satelite, orbita, zM).filas
+  .filter((_, k) => k % 100 === 0).map((f) => [falla, f.t, ...f.q, ...f.w, ...f.h, f.modo, f.qEst ? 1 : 0, ...(f.qEst ?? [0, 0, 0, 1]), c.tFalla ?? mision.tFalla]));
 await writeFile(new URL('matlab/referencia/mision.csv', base),
   'falla,t,q1,q2,q3,q4,w1,w2,w3,h1,h2,h3,modo,listo,qe1,qe2,qe3,qe4,tFalla\n' + texto(vuelos, 17));
 console.log('mision', vuelos.length, 'muestras');

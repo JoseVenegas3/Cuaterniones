@@ -4,6 +4,7 @@ import { apuesta, copiar } from './apuesta.js';
 import { COLOR, T, Visor } from './escena3d.js';
 import { corto, cuaternionHTML, GRADO, num } from './formato.js';
 import { Grafico } from './grafico.js';
+import { EscenaOrbita } from './tierra.js';
 
 const $ = (s) => document.querySelector(s);
 const { orbita, mision } = await (await fetch('escenarios.json')).json();
@@ -16,7 +17,11 @@ const MODOS = [
   { nombre: 'Modo seguro', corto: 'Seguro', color: '#b01435', que: 'Algo anda mal. Apagó las ruedas y espera órdenes de tierra.' },
 ];
 const FALLAS = ['ninguna', 'se traba la rueda y', 'el sesgo del giróscopo salta 1 °/s', 'se ciega el rastreador de estrellas', 'mueren los magnetorques'];
-const BASE = { falla: 0, tFalla: 7000, vigilancia: 1, descarga: 1, iman: 0.01 };
+// Un montaje elegido en la página Visión llega en la dirección: ?montaje=azimut,elevación,Sol,Tierra
+const llegada = new URLSearchParams(location.search).get('montaje')?.split(',').map(Number);
+const elegido = llegada?.length === 4 && llegada.every(Number.isFinite) ? llegada : null;
+const MONTAJE = elegido ?? [...mision.montajeGrados, mision.exclusionSolGrados, mision.exclusionTierraGrados];
+const BASE = { falla: 0, tFalla: 7000, vigilancia: 1, descarga: 1, iman: 0.01, encandila: elegido ? 1 : 0 };
 const VUELOS = {
   nominal: { nombre: 'Todo funciona', c: {}, pregunta: 'El satélite gira a 10 °/s y solo puede frenar con sus magnetorques. ¿Cuánto demorará en quedar listo para apuntar?',
     opciones: [['Unos segundos', 'El torque magnético es de millonésimas de newton metro. Mira la primera franja de la línea de tiempo.'], ['Cerca de tres cuartos de hora'], ['Más de una órbita completa', 'Una órbita dura 95 minutos. Alcanza bastante antes.']],
@@ -40,33 +45,14 @@ const VUELOS = {
 
 // ---- Escena -----------------------------------------------------------------
 const visor = new Visor($('.visor'));
-const [hemi, luzSol] = visor.escena.children.filter((o) => o.isLight);
-const gO = new T.Group(), gS = new T.Group(); visor.escena.add(gO, gS); gS.visible = false;
-const tierra = new T.Group(); gO.add(tierra);
-const textura = new T.TextureLoader().load('vendor/tierra.png', () => visor.pedir());
-textura.colorSpace = T.SRGBColorSpace;
-const globo = new T.Mesh(new T.SphereGeometry(1, 96, 64), new T.MeshStandardMaterial({ map: textura, roughness: 1 }));
-globo.rotation.x = Math.PI / 2; tierra.add(globo); // el polo de la esfera pasa de y a z
-const [la, lo] = mision.sitioGrados.map((x) => x * GRADO);
-const sitio = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)];
-visor.bola(tierra, COLOR.x, 0.018).position.set(...sitio);
-visor.rotulo(tierra, 'Santiago', sitio.map((x) => 1.13 * x));
-const eje = visor.linea(gO, COLOR.gris, 1.5); eje.poner([[0, 0, -1.25], [0, 0, 1.25]]);
-const anillo = visor.linea(gO, COLOR.gris, 1.5), estela = visor.linea(gO, COLOR.w, 3.5), rayo = visor.linea(gO, COLOR.z, 3);
-const sombra = new T.Mesh(new T.CylinderGeometry(1, 1, 1.6, 64, 1, true), new T.MeshBasicMaterial({ color: COLOR.tinta, transparent: true, opacity: 0.09, side: T.DoubleSide, depthWrite: false }));
-gO.add(sombra);
-const solO = visor.flecha(gO, COLOR.w, 0.014), rSolO = visor.rotulo(gO, 'Sol', [0, 0, 0], 'r');
-const mini = new T.Group(); mini.scale.setScalar(0.11); gO.add(mini); visor.satelite(mini);
+const gO = new EscenaOrbita(visor, mision.sitioGrados, orbita.radioTierra), gS = new T.Group(); visor.escena.add(gS); gS.visible = false;
 const cuerpo = new T.Group(); gS.add(cuerpo); visor.satelite(cuerpo); visor.triada(cuerpo, 1.45, true, '′', 0.022);
 const flechas = { Sol: [COLOR.w, 'r'], Santiago: [COLOR.z, 'k'], B: [COLOR.tinta, ''], nadir: [COLOR.gris, ''] };
 for (const [n, [c, k]] of Object.entries(flechas)) flechas[n] = { f: visor.flecha(gS, c, 0.03), r: visor.rotulo(gS, n, [0, 0, 0], k) };
 let vista = 'orbita', M = preparar(mision, orbita);
 function mirarVista() {
   gO.visible = vista === 'orbita'; gS.visible = !gO.visible;
-  if (gO.visible) { // un poco por delante del Sol y del lado del cielo donde ocurre la foto
-    const e = entorno(13000, M), d = [0, 1, 2].map((i) => e.rhat[i] + 0.5 * M.sol[i] + 0.55 * e.normal[i]), n = norma(d);
-    visor.mirar(d.map((x) => (5 * x) / n));
-  } else visor.mirar([4.9, -5.3, 3.2]);
+  if (gO.visible) gO.encuadrar(13000, M); else visor.mirar([4.9, -5.3, 3.2]);
 }
 
 // ---- Estado y cálculo ---------------------------------------------------------
@@ -84,7 +70,7 @@ trabajador.onmessage = ({ data }) => {
 trabajador.onerror = () => { $('.calculando').textContent = 'Tu navegador no pudo iniciar el cálculo. Prueba con una versión más reciente.'; };
 function calcular() {
   pausar(); $('.calculando').hidden = false;
-  trabajador.postMessage({ id: ++pedido, cambios: { falla: c.falla, tFalla: c.tFalla, vigilancia: c.vigilancia, descarga: c.descarga, dipoloResidual: [c.iman, -c.iman, c.iman] } });
+  trabajador.postMessage({ id: ++pedido, cambios: { falla: c.falla, tFalla: c.tFalla, vigilancia: c.vigilancia, descarga: c.descarga, dipoloResidual: [c.iman, -c.iman, c.iman], encandila: c.encandila, montajeGrados: MONTAJE.slice(0, 2), exclusionSolGrados: MONTAJE[2], exclusionTierraGrados: MONTAJE[3] } });
   codigo();
 }
 
@@ -125,12 +111,13 @@ function dibujar() {
   G.n.datos(t, [g((f) => f.nis || null), g((f) => (f.nis === null ? null : 40))]);
   G.m.datos(t, [g((f) => norma(f.m))]);
 
-  // Franjas: modo, luz y vista de Santiago comparten la escala de tiempo.
+  // Franjas: modo, luz, vista de Santiago y rastreador comparten la escala de tiempo.
   const D = R.cfg.duracion, tramo = (f) => { const r = []; F.forEach((x) => { const v = f(x); if (r.at(-1)?.v === v) r.at(-1).b = x.t; else { if (r.length) r.at(-1).b = x.t; r.push({ v, a: x.t, b: x.t }); } }); return r; };
   const barra = (r, clase, texto) => `<span class="${clase}" style="left:${(r.a / D) * 100}%;width:${((r.b - r.a) / D) * 100}%">${texto}</span>`;
   $('#franjas').innerHTML = `<div class="franja modos">${tramo((f) => f.modo).map((r) => `<span style="left:${(r.a / D) * 100}%;width:${((r.b - r.a) / D) * 100}%;background:${MODOS[r.v].color}" title="${MODOS[r.v].nombre}">${(r.b - r.a) / D > 0.05 ? MODOS[r.v].corto : ''}</span>`).join('')}</div>`
     + `<div class="franja">${tramo((f) => f.luz).map((r) => barra(r, r.v ? 'dia' : 'noche', (r.b - r.a) / D > 0.05 ? (r.v ? 'Sol' : 'Sombra') : '')).join('')}</div>`
     + `<div class="franja">${tramo((f) => f.elevacion > 0).filter((r) => r.v).map((r) => barra(r, 'pasada', '')).join('')}<em>Santiago a la vista</em></div>`
+    + `<div class="franja">${tramo((f) => f.hayEst).filter((r) => r.v).map((r) => barra(r, 'estrellas', '')).join('')}<em>Estrellas</em></div>`
     + (c.falla ? `<i class="marca-falla" style="left:${(c.tFalla / D) * 100}%"><b>Falla</b></i>` : '') + '<i class="cursor"></i>';
 
   $('#bitacora').innerHTML = sucesos().map((s) => `<li data-t="${s.t}"><button type="button"><time>${hora(s.t)}</time><span><b${s.color ? ` style="color:${s.color}"` : ''}>${s.n}</b>${s.d ? `<small>${s.d}</small>` : ''}</span></button></li>`).join('');
@@ -153,25 +140,12 @@ function mostrar() {
   if (!F) return;
   const f = F[indice], e = entorno(f.t, M), At = transpuesta(matrizActitud(f.q)), modo = MODOS[f.modo];
   if (vista === 'orbita') {
-    const p = e.rhat.map((x) => (x * M.r) / orbita.radioTierra), puntos = [];
-    tierra.rotation.z = e.tierra;
-    const T0 = (2 * Math.PI) / M.n;
-    anillo.poner(Array.from({ length: 181 }, (_, i) => entorno(f.t + (i / 180) * T0, M).rhat.map((x) => (x * M.r) / orbita.radioTierra)));
-    for (let t = Math.max(0, f.t - 1500); t <= f.t; t += 30) puntos.push(entorno(t, M).rhat.map((x) => (x * M.r) / orbita.radioTierra));
-    puntos.push(p); estela.poner(puntos);
-    mini.position.set(...p); mini.quaternion.set(...f.q);
-    const s = M.sol, eje2 = new T.Vector3(...s);
-    solO.apuntar(s.map((x) => 1.42 * x)); rSolO.pos = s.map((x) => 1.52 * x);
-    sombra.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), eje2); sombra.position.set(...s.map((x) => -0.8 * x));
-    // Hacia dónde mira la cámara, hasta tocar la superficie.
-    const z = matvec(At, [0, 0, 1]), b = p[0] * z[0] + p[1] * z[1] + p[2] * z[2], disc = b * b - (p[0] ** 2 + p[1] ** 2 + p[2] ** 2 - 1);
-    rayo.poner(f.modo === 2 ? [p, p.map((x, i) => x + z[i] * (disc > 0 && b < 0 ? -b - Math.sqrt(disc) : 0.5))] : []);
-    hemi.intensity = 1.1; luzSol.intensity = 3.2; luzSol.position.set(...s.map((x) => 6 * x));
+    gO.poner(f.t, f.q, M, f.modo === 2);
   } else {
     cuerpo.quaternion.set(...f.q);
     const poner = (n, v, si = true) => { const { f: fl, r } = flechas[n], k = norma(v); fl.apuntar(v.map((x) => (si ? 2.1 * x : 0) / k)); r.visible = si; r.pos = v.map((x) => (2.38 * x) / k); };
     poner('Sol', M.sol, f.luz); poner('B', e.B); poner('nadir', e.rhat.map((x) => -x), f.elevacion <= 0); poner('Santiago', e.vista, f.elevacion > 0);
-    hemi.intensity = f.luz ? 1.8 : 1.5; luzSol.intensity = f.luz ? 3 : 0.25; luzSol.position.set(...M.sol.map((x) => 6 * x));
+    visor.iluminar(M.sol, f.luz ? 3 : 0.25, f.luz ? 1.8 : 1.5);
   }
   visor.pedir(); visor.describir(`${modo.nombre}, ${hora(f.t)} después del despliegue`);
   $('.lectura').innerHTML = vista === 'orbita' ? '' : `<i>q</i> = ${cuaternionHTML(f.q)}<small>gira a ${dos(norma(f.w) / GRADO)} °/s</small>`;
@@ -189,6 +163,7 @@ function codigo() {
   const l = ['% Desde la carpeta matlab/ del repositorio', c.falla ? `P = cargar_mision(${c.falla}, ${c.tFalla});   % ${FALLAS[c.falla]}` : 'P = cargar_mision();'];
   if (!c.vigilancia) l.push('P.vigilancia = 0;');
   if (!c.descarga) l.push('P.descarga = 0;');
+  if (c.encandila) l.push(`P.encandila = 1; P.montaje = [${MONTAJE[0]}; ${MONTAJE[1]}];`, `P.exclusionSol = deg2rad(${MONTAJE[2]}); P.exclusionTierra = deg2rad(${MONTAJE[3]});`);
   if (c.iman !== BASE.iman) l.push(`P.dipoloResidual = ${c.iman}*[1; -1; 1];`);
   l.push('S = simular_mision_simulink(P);   % o simular_mision(P), sin Simulink', "subplot(2,1,1), stairs(S.t/3600, S.modo), ylabel('modo')", "subplot(2,1,2), plot(S.t/3600, 1e3*S.h), ylabel('h [mN·m·s]'), xlabel('t [h]')");
   $('#codigo').textContent = l.join('\n');
@@ -200,7 +175,7 @@ function panel() {
   const p = $('#parametros');
   p.innerHTML = `<label>Falla<select data-k="falla">${FALLAS.map((f, i) => `<option value="${i}" ${i === c.falla ? 'selected' : ''}>${f}</option>`).join('')}</select></label>`
     + `<label class="control"><span>Momento de la falla</span><output>${hora(c.tFalla)}</output><input type="range" data-k="tFalla" min="100" max="14000" step="100" value="${c.tFalla}"></label>`
-    + casilla('vigilancia', 'Vigilancia a bordo (residuos y modo seguro)') + casilla('descarga', 'Descargar las ruedas con los magnetorques')
+    + casilla('vigilancia', 'Vigilancia a bordo (residuos y modo seguro)') + casilla('descarga', 'Descargar las ruedas con los magnetorques') + casilla('encandila', `El Sol y la Tierra encandilan al rastreador (montado en azimut ${corto(MONTAJE[0])}°, elevación ${corto(MONTAJE[1])}°)`)
     + `<label class="control"><span>Magnetismo propio, por eje</span><output>${corto(c.iman)} A·m²</output><input type="range" data-k="iman" min="0" max="0.2" step="0.01" value="${c.iman}"></label>`;
   p.oninput = ({ target: x }) => { if (x.type === 'range') x.previousElementSibling.textContent = x.dataset.k === 'iman' ? `${corto(x.valueAsNumber)} A·m²` : hora(x.valueAsNumber); };
   p.onchange = ({ target: x }) => { c[x.dataset.k] = x.type === 'checkbox' ? Number(x.checked) : Number(x.value); calcular(); };

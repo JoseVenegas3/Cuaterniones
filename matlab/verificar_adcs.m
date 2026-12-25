@@ -1,8 +1,10 @@
-function verificar_adcs()
+function verificar_adcs(experimentos)
 %VERIFICAR_ADCS Compara el lazo con sensores en JavaScript, MATLAB y Simulink.
+%   VERIFICAR_ADCS([1 2]) revisa el lazo original y solo esos experimentos.
 %   Los tres usan el mismo ruido (referencia/adcs_ruido.csv). El método q se
 %   resuelve distinto en cada lenguaje: Newton en JavaScript, eig en MATLAB.
 aqui = fileparts(mfilename('fullpath')); addpath(aqui);
+if nargin < 1, experimentos = 1:4; end
 P = cargar_adcs();
 R = readmatrix(fullfile(aqui, 'referencia', 'adcs.csv'));
 k = round(R(:,1)/P.Ts) + 1; ok = true;
@@ -24,7 +26,7 @@ variantes = {'Control con TRIAD', {'fuente',1}
              'Ciego a mitad de giro', {'fuente',1, 'eclipseDesde',10, 'eclipseHasta',300}
              'Filtro sobreconfiado', {'usarEstrellas',0, 'confianza',5}};
 fprintf('\n%-23s %-10s %12s %12s %14s\n', 'Experimento', 'Contra JS', 'real [deg]', 'MEKF [deg]', 'sigma (rel)');
-for i = 1:size(variantes, 1)
+for i = experimentos
     Q = P; c = variantes{i,2};
     for j = 1:2:numel(c), Q.(c{j}) = c{j+1}; end
     R = V(V(:,1) == i, 2:end); k = round(R(:,1)/P.Ts) + 1;

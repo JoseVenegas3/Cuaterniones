@@ -14,6 +14,8 @@ if nargin > 1, P.tFalla = tFalla; end
 P.wn = a.wn; P.zeta = a.zeta; P.giroMax = deg2rad(a.giroMaxGrados);
 P.kFrenado = a.kFrenado; P.kDescarga = a.kDescarga; P.umbralFrenado = deg2rad(a.umbralFrenadoGrados);
 P.dipoloResidual = a.dipoloResidual; P.descarga = a.descarga; P.vigilancia = a.vigilancia;
+P.encandila = a.encandila; P.montaje = a.montajeGrados;       % rastreador: [azimut; elevación]
+P.exclusionSol = deg2rad(a.exclusionSolGrados); P.exclusionTierra = deg2rad(a.exclusionTierraGrados);
 % --- Fecha, Sol y órbita con el efecto secular de J2 ---
 f = a.inicioUTC;
 jd = 367*f(1) - floor(7*(f(1) + floor((f(2)+9)/12))/4) + floor(275*f(2)/9) + f(3) + 1721013.5 + (f(4) + (f(5) + f(6)/60)/60)/24;

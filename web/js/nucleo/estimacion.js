@@ -174,6 +174,24 @@ export function medir(k, q, w, giro, beta, z, Bi, sol, usarEstrellas, Ts, s) {
   return { beta, wGiro, bMag, bSol, qEst, hayEst };
 }
 
+// ---- Campo de visión del rastreador ------------------------------------------------
+const angulo = (a, b) => Math.acos(Math.max(-1, Math.min(1, punto(a, b))));
+/** Dirección en ejes del cuerpo: azimut desde x′ hacia y′, elevación hacia z′. En grados. */
+export const direccion = ([az, el]) => [Math.cos(el * GRADO) * Math.cos(az * GRADO), Math.cos(el * GRADO) * Math.sin(az * GRADO), Math.sin(el * GRADO)];
+/** Radio angular de la Tierra visto desde una distancia r a su centro. */
+export const radioTierra = (r, Re) => Math.asin(Re / r);
+
+/**
+ * Se encandila si el Sol queda a menos de exclusion.sol de su eje, o si el borde de la Tierra queda a
+ * menos de exclusion.tierra (grados). En la sombra el Sol no molesta; la Tierra tapa siempre.
+ * sol y nadir: unitarios, en los mismos ejes que eje. Los ángulos se devuelven en radianes.
+ */
+export function rastreadorVe(eje, sol, nadir, luz, rho, exclusion) {
+  const aSol = angulo(eje, sol), aBorde = angulo(eje, nadir) - rho;
+  const tapaSol = luz && aSol < exclusion.sol * GRADO, tapaTierra = aBorde < exclusion.tierra * GRADO;
+  return { ve: !tapaSol && !tapaTierra, tapaSol, tapaTierra, aSol, aBorde };
+}
+
 // ---- Lazo completo ---------------------------------------------------------------
 /** Planta continua (RK4) + sensores, estimador y control muestreados cada Ts. */
 export function simularADCS(cfg, sat, orb, ruido) {

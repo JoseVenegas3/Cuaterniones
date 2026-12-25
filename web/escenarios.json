@@ -52,6 +52,7 @@
     "w0Grados": [5.7, -4.6, 6.8], "q0": [0.3, -0.5, 0.2, 0.7],
     "wn": 0.15, "zeta": 0.9, "giroMaxGrados": 2, "kFrenado": 3e-4, "kDescarga": 2e-3,
     "umbralFrenadoGrados": 0.5, "dipoloResidual": [0.01, -0.01, 0.01],
-    "descarga": 1, "vigilancia": 1, "falla": 0, "tFalla": 7000, "saltoSesgoGrados": 1
+    "descarga": 1, "vigilancia": 1, "falla": 0, "tFalla": 7000, "saltoSesgoGrados": 1,
+    "encandila": 0, "montajeGrados": [180, 0], "exclusionSolGrados": 45, "exclusionTierraGrados": 20
   }
 }

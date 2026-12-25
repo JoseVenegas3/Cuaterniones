@@ -1,12 +1,13 @@
 # De los cuaterniones a la actitud de un satélite
 
-Material para entender la actitud de satélites (ADCS) desde cero, en cinco partes que comparten las mismas ecuaciones:
+Material para entender la actitud de satélites (ADCS) desde cero, en seis partes que comparten las mismas ecuaciones:
 
 1. **[Lecciones interactivas](https://josevenegas3.github.io/Cuaterniones/)** sobre cuaterniones: manipulas una escena 3D mientras lees y cada paso tiene una misión que se verifica sola.
 2. **[Laboratorio de actitud](https://josevenegas3.github.io/Cuaterniones/laboratorio.html)**: un CubeSat 6U con cuatro escenarios y un diagrama de bloques que une cada ecuación con su bloque de Simulink.
 3. **[Estimación con sensores](https://josevenegas3.github.io/Cuaterniones/estimacion.html)**: el mismo satélite, pero ahora tiene que deducir su actitud con giróscopo, magnetómetro, sensor solar y rastreador de estrellas. Compara TRIAD, el método q y un filtro de Kalman multiplicativo (MEKF), con eclipses y fallas.
-4. **[Misión completa](https://josevenegas3.github.io/Cuaterniones/mision.html)**: cuatro horas de vuelo, desde el despliegue hasta una foto de Santiago. Incluye frenado magnético, paneles al Sol, descarga de ruedas, eclipses, modo seguro y fallas que tú provocas.
-5. **Modelos de Simulink y guías**: el mismo sistema en MATLAB, Simulink y Aerospace Blockset, más una introducción a MBSE, Capella y ARCADIA.
+4. **[Visión](https://josevenegas3.github.io/Cuaterniones/vision.html)**: dónde montar el rastreador de estrellas para que ni el Sol ni la Tierra lo encandilen, con un mapa de todos los montajes posibles.
+5. **[Misión completa](https://josevenegas3.github.io/Cuaterniones/mision.html)**: cuatro horas de vuelo, desde el despliegue hasta una foto de Santiago. Incluye frenado magnético, paneles al Sol, descarga de ruedas, eclipses, modo seguro y fallas que tú provocas.
+6. **Modelos de Simulink y guías**: el mismo sistema en MATLAB, Simulink y Aerospace Blockset, más una introducción a MBSE, Capella y ARCADIA.
 
 El método sigue a [Visualizing quaternions](https://eater.net/quaternions), de Grant Sanderson y Ben Eater: primero *qué* hacen, después *cómo* y *por qué*, subiendo una dimensión a la vez. Los textos, las escenas y el código son originales.
 
@@ -71,7 +72,7 @@ Son valores RMS de un solo vuelo; `node herramientas/resumen_adcs.mjs` los repro
 
 ### La misión completa
 
-`verificar_mision` compara los tres lenguajes en el vuelo nominal y con cada una de las cuatro fallas. Los modos de vuelo coinciden en todas las muestras comparadas, una cada 100 s, y la actitud difiere a lo más 2,6·10⁻⁵ °. La excepción es la falla de los magnetorques, con 5,9·10⁻⁴ °: el satélite gira a 7 °/s durante cuatro horas y Simulink normaliza el cuaternión de otra manera. Con medio paso, esa diferencia baja a 1,2·10⁻⁵ °.
+`verificar_mision` compara los tres lenguajes en el vuelo nominal y con cada una de las cuatro fallas, y con un rastreador que se encandila. Los modos de vuelo coinciden en todas las muestras comparadas, una cada 100 s, y la actitud difiere a lo más 2,6·10⁻⁵ °. La excepción es la falla de los magnetorques, con 5,9·10⁻⁴ °: el satélite gira a 7 °/s durante cuatro horas y Simulink normaliza el cuaternión de otra manera. Con medio paso, esa diferencia baja a 1,2·10⁻⁵ °.
 
 `npm test` revisa además la órbita con J2 contra una integración numérica, la posición del Sol en equinoccio y solsticio, y el resultado de cada falla salvo las del rastreador y los magnetorques.
 
@@ -81,14 +82,14 @@ Que las versiones coincidan demuestra que las ecuaciones están bien resueltas, 
 
 ## Qué no modela
 
-- **Sensores reales.** Tienen ruido blanco y sesgo en el giróscopo, pero no desalineación, factor de escala, retardos, albedo ni campo de visión. En el laboratorio el control todavía conoce la actitud exacta.
+- **Sensores reales.** Tienen ruido blanco y sesgo en el giróscopo, pero no desalineación, factor de escala, retardos, albedo ni campo de visión. La excepción es el rastreador de estrellas, que en Visión, y en Misión si lo activas, se encandila con el Sol y la Tierra. En el laboratorio el control todavía conoce la actitud exacta.
 - **Ambiente detallado.** La órbita es circular, no hay arrastre ni presión solar. En el laboratorio y en Estimación el campo es un dipolo alineado con el eje terrestre; la misión usa uno inclinado y agrega el giro del plano orbital por J2.
 - **Satélite real.** Es una caja rígida homogénea, con ruedas ideales alineadas con los ejes principales. Los parámetros son verosímiles, no los de una misión.
 
 ## Estructura
 
 ```
-web/          lecciones, laboratorio, estimación y misión; el núcleo matemático está en web/js/nucleo
+web/          lecciones, laboratorio, estimación, visión y misión; el núcleo matemático está en web/js/nucleo
 matlab/       funciones, modelos de Simulink, verificación y ejercicios
 documentos/   plan de estudio y guías
 pruebas/      pruebas del núcleo (npm test)

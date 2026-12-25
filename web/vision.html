@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dónde montar el rastreador de estrellas</title>
+<meta name="description" content="Elige dónde montar el rastreador de estrellas de un CubeSat para que ni el Sol ni la Tierra lo encandilen durante la órbita.">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/vision.js"></script>
+</head>
+<body>
+<nav class="barra"><strong>Cuaterniones y ADCS</strong><a href="index.html">Lecciones</a><a href="laboratorio.html">Laboratorio</a><a href="estimacion.html">Estimación</a><a href="vision.html" aria-current="page">Visión</a><a href="mision.html">Misión</a><a href="https://github.com/JoseVenegas3/Cuaterniones">Código</a></nav>
+<main class="lab">
+  <header class="lab-cabeza">
+    <h1>¿Dónde pongo el rastreador de estrellas?</h1>
+    <p>Es el sensor más preciso del satélite y el más delicado: no ve nada si el Sol o la Tierra quedan cerca de su eje. Una vez atornillado ya no se mueve, así que hay que elegir bien la cara.</p>
+    <fieldset class="casos" aria-label="Hacia dónde apunta el satélite"></fieldset>
+  </header>
+  <div id="pregunta"></div>
+  <section class="mesa" aria-label="Escena">
+    <div class="visor">
+      <fieldset class="vistas" aria-label="Vista"><label><input type="radio" name="vista" value="satelite" checked><span>Desde el satélite</span></label><label><input type="radio" name="vista" value="orbita"><span>Órbita</span></label></fieldset>
+      <div class="lectura"></div>
+    </div>
+    <div class="lado">
+      <div id="estado"></div>
+      <div class="opciones" id="caras" role="group" aria-label="Montar en una cara"></div>
+      <div class="parametros" id="parametros"></div>
+      <p><button class="boton" id="original" type="button">Valores originales</button></p>
+    </div>
+  </section>
+  <section class="linea" aria-label="Línea de tiempo">
+    <div class="repro"><button class="boton lleno" id="play" type="button">Reproducir</button><label class="control"><span>Tiempo</span><output id="reloj"></output><input type="range" id="tiempo" min="0" value="0"></label></div>
+    <div class="franjas" id="franjas"></div>
+  </section>
+  <section class="cielo" aria-labelledby="t-mapa">
+    <h2 id="t-mapa">Todos los montajes posibles</h2>
+    <p>Cada punto es una dirección del satélite. Mientras más verde, más tiempo vería estrellas un rastreador montado ahí. Toca o arrastra para moverlo.</p>
+    <div class="mapa"><canvas id="mapa" aria-hidden="true"></canvas><svg id="sobre" viewBox="-180 -90 360 180" preserveAspectRatio="none" aria-hidden="true"></svg><div id="nombres" aria-hidden="true"></div></div>
+    <div class="leyenda" id="leyenda"><span class="rampa">0 % <i></i> 100 % del tiempo</span><span><i style="background:#c27a00"></i>zona del Sol en este instante</span><span><i style="background:#2b5fd0"></i>zona de la Tierra en este instante</span></div>
+  </section>
+  <div class="mision" id="reto"></div>
+  <div class="dos">
+    <section><h2>La regla</h2><p>Con el eje del rastreador <b>s</b>, el Sol <b>ŝ</b> y el centro de la Tierra <b>n̂</b>, todos en ejes del cuerpo, hay estrellas si se cumplen las dos condiciones:</p>
+      <span class="mate-bloque">∠(<b>s</b>, <b>ŝ</b>) ≥ <i>θ</i><sub>Sol</sub></span><span class="mate-bloque">∠(<b>s</b>, <b>n̂</b>) − <i>ρ</i> ≥ <i>θ</i><sub>Tierra</sub>,  sen <i>ρ</i> = <i>R</i>/<i>r</i></span>
+      <p id="rho"></p></section>
+    <section><h2>Volar con este montaje</h2><p>En la misión, el satélite tendrá que estimar su actitud con lo que este rastreador alcance a ver.</p><p><a class="boton lleno" id="volar" href="mision.html">Probarlo en la misión</a></p>
+      <pre><code id="codigo"></code></pre><p><button class="boton" id="copiar" type="button">Copiar código</button></p></section>
+  </div>
+  <details><summary>Qué no considera</summary><p style="max-width:48rem;margin-top:.8rem">Los paneles y el propio satélite también pueden tapar o reflejar luz, la Luna encandila, y la Tierra de noche molesta menos que de día. Aquí el satélite apunta perfecto y los ángulos de exclusión son inventados, aunque verosímiles: cada fabricante publica los suyos. Muchos satélites llevan dos rastreadores justamente porque un solo montaje rara vez alcanza.</p></details>
+</main>
+</body>
+</html>

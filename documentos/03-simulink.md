@@ -100,6 +100,8 @@ Ejercicios:
 2. Provoca la falla 2 a los 13 000 s con `P.vigilancia` en 0 y en 1. Compara `S.nis` en ambos casos.
 3. Con la falla 4 a los 600 s el satélite nunca deja de girar. Agrega en `software_mision.m` una regla que use las ruedas. ¿Caben los 7 °/s en su momento máximo?
 
+4. Con `P.encandila = 1`, el Sol y la Tierra ciegan al rastreador según su montaje. Elige uno en la página [Visión](https://josevenegas3.github.io/Cuaterniones/vision.html), ponlo en `P.montaje` y compara `S.sigma` con el montaje original. Después escribe tu propio mapa: recorre azimut y elevación con dos ciclos `for` y llama a `rastreador_ve.m`.
+
 `verificar_mision` compara los tres lenguajes y `verificar_entorno` mide las simplificaciones del ambiente.
 
 ## 6. Subir la fidelidad con el Aerospace Blockset

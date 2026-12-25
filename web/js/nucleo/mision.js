@@ -7,8 +7,8 @@ import {
   resta, suma, unitario,
 } from './cuaternion.js';
 import {
-  actualizarMEKF, covarianzaVectores, errorActitud, generarRuido, medidaCuaternion, medidaVector, medir,
-  metodoQ, propagarMEKF, triad,
+  actualizarMEKF, covarianzaVectores, direccion, errorActitud, generarRuido, medidaCuaternion, medidaVector, medir,
+  metodoQ, propagarMEKF, radioTierra, rastreadorVe, triad,
 } from './estimacion.js';
 
 const GRADO = Math.PI / 180, SEGUNDO = GRADO / 3600, GIRO_TIERRA = 360.98564736629 * GRADO / 86400;
@@ -56,7 +56,7 @@ export function entorno(t, M) {
 }
 
 /** Actitud deseada: paneles (+x) al Sol, o cámara (+z) al sitio. El segundo eje sigue la normal orbital. */
-function apuntar(modo, amb, sol) {
+export function apuntar(modo, amb, sol) {
   return modo === CHILE ? triad([0, 0, 1], [1, 0, 0], amb.vista, amb.normal) : triad([1, 0, 0], [0, 1, 0], sol, amb.normal);
 }
 const velocidad = (a, b, Ts) => { const d = error(b, a); return escalar((d[3] < 0 ? -2 : 2) / Ts, d.slice(0, 3)); };
@@ -72,6 +72,7 @@ export function simularMision(cfg, sensores, sat, orb, ruido) {
   ruido ??= generarRuido(N + 1, cfg.semilla);
   const sSol = s.solSigmaGrados * GRADO, sEst = s.estrellasSigmaSegundos.map((v) => v * SEGUNDO);
   const mRes = cfg.dipoloResidual;
+  const eje = direccion(cfg.montajeGrados), rho = radioTierra(M.r, orb.radioTierra), exclusion = { sol: cfg.exclusionSolGrados, tierra: cfg.exclusionTierraGrados };
   let x = [...unitario(cfg.q0), ...cfg.w0Grados.map((v) => v * GRADO), 0, 0, 0, 0, 0, 0];
   let beta = [0, 0, 0], salto = [0, 0, 0];
   let modo = FRENAR, tModo = 0, filtro = null, malos = 0, perdidos = 0;
@@ -81,7 +82,9 @@ export function simularMision(cfg, sensores, sat, orb, ruido) {
     const t = k * Ts, falla = t >= cfg.tFalla ? cfg.falla : SIN_FALLA, amb = entorno(t, M);
     const q = x.slice(0, 4), w = x.slice(4, 7), h = x.slice(7, 10);
     // ---- Sensores
-    const med = medir(k, q, w, x.slice(10, 13), beta, ruido[k], amb.B, M.sol, falla !== ESTRELLAS, Ts, s);
+    const Aq = matrizActitud(q);
+    const encandilado = cfg.encandila && !rastreadorVe(eje, matvec(Aq, M.sol), matvec(Aq, escalar(-1, amb.rhat)), amb.luz, rho, exclusion).ve;
+    const med = medir(k, q, w, x.slice(10, 13), beta, ruido[k], amb.B, M.sol, falla !== ESTRELLAS && !encandilado, Ts, s);
     beta = med.beta;
     if (falla === SESGO) salto = [0, cfg.saltoSesgoGrados * GRADO, 0];
     const wGiro = suma(med.wGiro, salto), { bMag, bSol, qEst, hayEst } = med;
@@ -143,7 +146,7 @@ export function simularMision(cfg, sensores, sat, orb, ruido) {
     });
 
     // ---- Registro. Lo que sigue usa la verdad: el satélite no lo conoce.
-    const A = matrizActitud(q), prev = filas.at(-1);
+    const A = Aq, prev = filas.at(-1);
     const camara = Math.acos(Math.max(-1, Math.min(1, punto(A[2], amb.vista))));
     const panel = Math.acos(Math.max(-1, Math.min(1, punto(A[0], M.sol))));
     const fila = {
