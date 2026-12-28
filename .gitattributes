@@ -3,3 +3,6 @@
 *.png binary
 *.woff2 binary
 web/vendor/** linguist-vendored
+*.aird text eol=lf
+*.capella text eol=lf
+*.afm text eol=lf

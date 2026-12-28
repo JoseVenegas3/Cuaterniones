@@ -1,13 +1,14 @@
 # De los cuaterniones a la actitud de un satélite
 
-Material para entender la actitud de satélites (ADCS) desde cero, en seis partes que comparten las mismas ecuaciones:
+Material para entender la actitud de satélites (ADCS) desde cero, en siete partes que comparten las mismas ecuaciones:
 
 1. **[Lecciones interactivas](https://josevenegas3.github.io/Cuaterniones/)** sobre cuaterniones: manipulas una escena 3D mientras lees y cada paso tiene una misión que se verifica sola.
 2. **[Laboratorio de actitud](https://josevenegas3.github.io/Cuaterniones/laboratorio.html)**: un CubeSat 6U con cuatro escenarios y un diagrama de bloques que une cada ecuación con su bloque de Simulink.
 3. **[Estimación con sensores](https://josevenegas3.github.io/Cuaterniones/estimacion.html)**: el mismo satélite, pero ahora tiene que deducir su actitud con giróscopo, magnetómetro, sensor solar y rastreador de estrellas. Compara TRIAD, el método q y un filtro de Kalman multiplicativo (MEKF), con eclipses y fallas.
 4. **[Visión](https://josevenegas3.github.io/Cuaterniones/vision.html)**: dónde montar el rastreador de estrellas para que ni el Sol ni la Tierra lo encandilen, con un mapa de todos los montajes posibles.
 5. **[Misión completa](https://josevenegas3.github.io/Cuaterniones/mision.html)**: cuatro horas de vuelo, desde el despliegue hasta una foto de Santiago. Incluye frenado magnético, paneles al Sol, descarga de ruedas, eclipses, modo seguro y fallas que tú provocas.
-6. **Modelos de Simulink y guías**: el mismo sistema en MATLAB, Simulink y Aerospace Blockset, más una introducción a MBSE, Capella y ARCADIA.
+6. **Modelos de Simulink**: el mismo sistema en MATLAB, Simulink y Aerospace Blockset.
+7. **[Modelo de Capella](documentos/05-capella-arcadia.md)**: la arquitectura del mismo satélite según ARCADIA, desde la necesidad hasta los equipos, con requisitos que se comprueban en la simulación. Incluye una introducción a MBSE.
 
 El método sigue a [Visualizing quaternions](https://eater.net/quaternions), de Grant Sanderson y Ben Eater: primero *qué* hacen, después *cómo* y *por qué*, subiendo una dimensión a la vez. Los textos, las escenas y el código son originales.
 
@@ -78,6 +79,10 @@ Son valores RMS de un solo vuelo; `node herramientas/resumen_adcs.mjs` los repro
 
 `verificar_entorno` mide cuánto se simplifica el ambiente. En estas cuatro horas, el dipolo inclinado se aparta del IGRF completo 11° RMS en dirección, con un máximo de 33°, y 26 % en intensidad. Los sensores y el filtro usan el mismo dipolo, así que la misión no incluye el error que tendría un magnetómetro real con ese modelo.
 
+### El modelo de Capella
+
+El proyecto pasa la validación de Capella 7.1.1 sin errores; [la guía](documentos/05-capella-arcadia.md) explica las advertencias que quedan. `npm test` comprueba que sus valores sean los de `escenarios.json` y que los seis requisitos se cumplan en la simulación.
+
 Que las versiones coincidan demuestra que las ecuaciones están bien resueltas, no que el modelo sea un satélite real.
 
 ## Qué no modela
@@ -91,9 +96,10 @@ Que las versiones coincidan demuestra que las ecuaciones están bien resueltas, 
 ```
 web/          lecciones, laboratorio, estimación, visión y misión; el núcleo matemático está en web/js/nucleo
 matlab/       funciones, modelos de Simulink, verificación y ejercicios
+capella/      modelo de arquitectura del ADCS (Capella 7.1)
 documentos/   plan de estudio y guías
 pruebas/      pruebas del núcleo (npm test)
-herramientas/ servidor local, exportación de referencias, mapa y resúmenes
+herramientas/ servidor local, exportación de referencias, mapa, resúmenes y generador del modelo de Capella
 ```
 
 Los parámetros de los escenarios viven solo en `web/escenarios.json`; MATLAB lee ese mismo archivo. Si lo cambias, ejecuta `npm run referencia` antes de `verificar_todo`, `verificar_adcs` y `verificar_mision`.

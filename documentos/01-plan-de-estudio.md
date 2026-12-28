@@ -14,7 +14,7 @@ Son once días, con dos feriados. La meta no es dominarlo todo, sino llegar pudi
 | Jue 31 | MBSE | [MBSE y DBSE](04-mbse-y-dbse.md), sesión corta | Das un ejemplo de cambio que un documento no propaga |
 | Vie 1 | Feriado | — | — |
 | Sáb 2 | Capella | [Guía de Capella](05-capella-arcadia.md), partes 1 a 3 | Tienes una función asignada a un componente lógico |
-| Dom 3 | Integración | Guía de Capella, parte 4; repaso | Sigues un requisito desde el modelo hasta un gráfico de Simulink |
+| Dom 3 | Integración | Guía de Capella, partes 4 y 5; repaso | Sigues un requisito desde el modelo hasta un gráfico de Simulink |
 | Lun 4 | Comienza la práctica | — | — |
 
 Si te atrasas, conserva este orden de prioridad: convenciones, Simulink, control, MBSE, Capella.
