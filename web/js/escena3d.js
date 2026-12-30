@@ -30,8 +30,59 @@ export class Visor {
     this.lienzo.style.touchAction = 'pan-y';
     this.orbita.addEventListener('change', () => this.pedir());
     new ResizeObserver(() => this.medir()).observe(caja);
+    this.asas = [];
+    this.escucharAsas();
     this.mirar([5, -5.5, 3.2]);
     this.medir();
+  }
+  /** Punto que se puede arrastrar. pos: () => [x, y, z] o null; mover(rayo, asa): recibe el rayo del puntero. */
+  asa(grupo, pos, mover) {
+    const r = this.rotulo(grupo, '', [0, 0, 0], 'asa');
+    const a = { grupo, pos, mover, r };
+    this.asas.push(a);
+    return a;
+  }
+  /** Rayo que pasa por un punto de la pantalla, en coordenadas de la escena. */
+  rayo(px, py) {
+    const o = this.camara.position, d = new T.Vector3((px / this.caja.clientWidth) * 2 - 1, 1 - (py / this.caja.clientHeight) * 2, 0.5).unproject(this.camara).sub(o).normalize();
+    return { o: o.toArray(), d: d.toArray() };
+  }
+  escucharAsas() {
+    const caja = this.caja;
+    let tomada = null, dx = 0, dy = 0;
+    const local = (e) => { const r = this.lienzo.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const buscar = (x, y, radio) => {
+      let mejor = null, m = radio;
+      for (const a of this.asas) {
+        if (!a.r.px) continue;
+        const d = Math.hypot(a.r.px[0] - x, a.r.px[1] - y);
+        if (d < m) { m = d; mejor = a; }
+      }
+      return mejor;
+    };
+    // En fase de captura: si se toma un punto, la cámara no se entera.
+    caja.addEventListener('pointerdown', (e) => {
+      if (e.target !== this.lienzo || e.button) return;
+      const [x, y] = local(e);
+      tomada = buscar(x, y, e.pointerType === 'mouse' ? 22 : 32);
+      if (!tomada) return;
+      e.stopPropagation(); e.preventDefault();
+      dx = tomada.r.px[0] - x; dy = tomada.r.px[1] - y;
+      tomada.r.el.classList.add('tomada');
+      caja.setPointerCapture(e.pointerId);
+    }, true);
+    caja.addEventListener('pointermove', (e) => {
+      const [x, y] = local(e);
+      if (!tomada) { if (e.pointerType === 'mouse' && !e.buttons) this.lienzo.style.cursor = e.target === this.lienzo && buscar(x, y, 22) ? 'pointer' : ''; return; }
+      e.stopPropagation();
+      tomada.mover(this.rayo(x + dx, y + dy), tomada);
+    }, true);
+    for (const n of ['pointerup', 'pointercancel']) caja.addEventListener(n, () => { tomada?.r.el.classList.remove('tomada'); tomada = null; }, true);
+    // Con el dedo, sin esto la página se desplazaría en vez de mover el punto.
+    this.lienzo.addEventListener('touchstart', (e) => {
+      const r = this.lienzo.getBoundingClientRect(), t = e.touches[0];
+      if (e.touches.length === 1 && buscar(t.clientX - r.left, t.clientY - r.top, 32)) e.preventDefault();
+    }, { passive: false });
   }
   iluminar(sol, directa, ambiente) {
     const [hemi, luz] = this.escena.children.filter((o) => o.isLight);
@@ -63,6 +114,7 @@ export class Visor {
     this.render.render(this.escena, this.camara);
     const { clientWidth: w, clientHeight: h } = this.caja;
     const p = new T.Vector3();
+    for (const a of this.asas) { const q = a.pos(); a.r.visible = !!q; if (q) a.r.pos = q; }
     for (const r of this.rotulos) {
       let visible = true;
       for (let o = r.grupo; o; o = o.parent) visible &&= o.visible;
@@ -70,7 +122,8 @@ export class Visor {
       r.grupo.localToWorld(p).project(this.camara);
       visible &&= r.visible !== false && Math.abs(p.x) < 1 && Math.abs(p.y) < 1;
       r.el.style.display = visible ? '' : 'none';
-      if (visible) r.el.style.transform = `translate(${((p.x + 1) / 2) * w}px, ${((1 - p.y) / 2) * h}px) translate(-50%, -50%)`;
+      r.px = visible ? [((p.x + 1) / 2) * w, ((1 - p.y) / 2) * h] : null;
+      if (visible) r.el.style.transform = `translate(${r.px[0]}px, ${r.px[1]}px) translate(-50%, -50%)`;
     }
   }
   rotulo(grupo, texto, pos, clase = '') {

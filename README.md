@@ -2,7 +2,7 @@
 
 Material para entender la actitud de satélites (ADCS) desde cero, en siete partes que comparten las mismas ecuaciones:
 
-1. **[Lecciones interactivas](https://josevenegas3.github.io/Cuaterniones/)** sobre cuaterniones: manipulas una escena 3D mientras lees y cada paso tiene una misión que se verifica sola.
+1. **[Lecciones interactivas](https://josevenegas3.github.io/Cuaterniones/)** sobre cuaterniones y estimación de actitud: arrastras objetos en una escena 3D mientras lees, puedes ver explicaciones animadas e interrumpirlas para probar por tu cuenta, y casi todos los pasos tienen una misión que se verifica sola.
 2. **[Laboratorio de actitud](https://josevenegas3.github.io/Cuaterniones/laboratorio.html)**: un CubeSat 6U con cuatro escenarios y un diagrama de bloques que une cada ecuación con su bloque de Simulink.
 3. **[Estimación con sensores](https://josevenegas3.github.io/Cuaterniones/estimacion.html)**: el mismo satélite, pero ahora tiene que deducir su actitud con giróscopo, magnetómetro, sensor solar y rastreador de estrellas. Compara TRIAD, el método q y un filtro de Kalman multiplicativo (MEKF), con eclipses y fallas.
 4. **[Visión](https://josevenegas3.github.io/Cuaterniones/vision.html)**: dónde montar el rastreador de estrellas para que ni el Sol ni la Tierra lo encandilen, con un mapa de todos los montajes posibles.

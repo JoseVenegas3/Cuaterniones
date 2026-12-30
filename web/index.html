@@ -17,7 +17,7 @@
 
   <header class="portada" data-escena="satelite">
     <h1>Cuatro números que apuntan un satélite</h1>
-    <p>Mueve los controles y mira qué cambia. Primero verás qué hacen los cuaterniones; después, cómo funcionan y por qué. Al final los usarás como en un sistema de control de actitud.</p>
+    <p>Arrastra los puntos con un anillo y mira qué cambia. Primero verás qué hacen los cuaterniones; después, cómo funcionan y por qué. Al final deducirás la actitud con sensores ruidosos, como lo hace un satélite.</p>
     <div class="control" data-var="theta" data-min="0" data-max="720" data-etiqueta="Ángulo de giro"></div>
     <div class="acciones"><a class="boton lleno" href="#l1">Empezar la primera lección</a></div>
   </header>
@@ -29,7 +29,8 @@
   </section>
   <section class="paso" data-escena="satelite">
     <h3>Un eje, un ángulo, cuatro números</h3>
-    <p>Cualquier orientación se alcanza con un solo giro en torno a un eje <span class="mate r"><i>e</i></span>. Los ejes con prima (<span class="mate i">x′</span>, <span class="mate j">y′</span>, <span class="mate k">z′</span>) van pegados al satélite. Arrastra la escena para mirarla desde otro lado.</p>
+    <p>Cualquier orientación se alcanza con un solo giro en torno a un eje <span class="mate r"><i>e</i></span>. Los ejes con prima (<span class="mate i">x′</span>, <span class="mate j">y′</span>, <span class="mate k">z′</span>) van pegados al satélite. Arrastra la escena para mirarla desde otro lado, y los puntos con un anillo para moverlos.</p>
+    <div data-guia="satelite"></div>
     <div class="control" data-var="theta" data-min="0" data-max="720" data-etiqueta="Ángulo de giro"></div>
     <div class="control" data-var="azimut" data-min="0" data-max="360" data-etiqueta="Azimut del eje"></div>
     <div class="control" data-var="elevacion" data-min="-90" data-max="90" data-etiqueta="Elevación del eje"></div>
@@ -68,6 +69,7 @@
   <section class="paso" data-escena="sombra">
     <h3>La sombra del círculo</h3>
     <p>Los cuaterniones viven en cuatro dimensiones, así que necesitaremos ver algo a través de su sombra. Practica primero aquí: una luz en −1 proyecta cada punto del círculo sobre la recta vertical.</p>
+    <div data-guia="sombra"></div>
     <div class="control" data-var="sombra" data-min="0" data-max="180" data-etiqueta="Posición del punto"></div>
     <div class="mision" data-mision="lejos"><p>Manda la sombra más allá de 4.</p></div>
     <div class="hallazgo" hidden><p>La sombra está en <span class="mate">tan(<i>θ</i>/2)</span>. El 1 cae en el centro, <span class="mate i"><i>i</i></span> no se mueve, y −1 se va al infinito. La recta entera es el círculo, visto desde uno de sus puntos.</p></div>
@@ -88,6 +90,7 @@
   <section class="paso" data-escena="vuelco">
     <h3>Una recta es un círculo que pasa por el infinito</h3>
     <p>Giremos la esfera de modo que 1 avance hacia <span class="mate i"><i>i</i></span>. Sigue la sombra de la curva <span class="j">verde</span>.</p>
+    <div data-guia="vuelco"></div>
     <div class="control" data-var="vuelco" data-min="0" data-max="180" data-etiqueta="Giro de la esfera"></div>
     <div class="mision" data-mision="recta"><p>Convierte la sombra verde en una línea recta.</p></div>
     <div class="hallazgo" hidden><p>A 90° la curva pasa por −1 y su sombra se abre en una recta. Arriba no se deformó nada: solo giró. Cuando veas que algo se estira en las próximas escenas, recuerda que es un giro rígido visto en sombra.</p></div>
@@ -100,6 +103,7 @@
   <section class="paso" data-escena="punto">
     <h3>Aprende a leer la sombra</h3>
     <p>El <span class="mate r">1</span> está en el centro. Las direcciones son <span class="mate i"><i>i</i></span>, <span class="mate j"><i>j</i></span> y <span class="mate k"><i>k</i></span>. Y −1 está en el infinito, hacia donde mires.</p>
+    <div data-guia="punto"></div>
     <div class="control" data-var="alfa" data-min="0" data-max="180" data-etiqueta="Distancia a 1"></div>
     <div class="control" data-var="azimut" data-min="0" data-max="360" data-etiqueta="Azimut"></div>
     <div class="control" data-var="elevacion" data-min="-90" data-max="90" data-etiqueta="Elevación"></div>
@@ -109,6 +113,7 @@
   <section class="paso" data-escena="izq">
     <h3>Una multiplicación, dos giros</h3>
     <p>Multiplica todo por la izquierda por <span class="mate">cos <i>α</i> + <span class="i">i</span> sen <i>α</i></span>. Mira a la vez la recta <span class="i">roja</span>, que pasa por 1 e <span class="mate i"><i>i</i></span>, y el círculo <span class="j">verde</span>, que pasa por <span class="mate j"><i>j</i></span> y <span class="mate k"><i>k</i></span>.</p>
+    <div data-guia="izq"></div>
     <div class="control" data-var="izq" data-min="0" data-max="360" data-etiqueta="Ángulo α, por la izquierda"></div>
     <div class="mision" data-mision="jk"><p>Lleva <span class="mate j"><i>j</i></span> hasta <span class="mate k"><i>k</i></span>.</p></div>
     <div class="hallazgo" hidden><p>Comprobaste que <span class="mate"><span class="i">i</span><span class="j">j</span> = <span class="k">k</span></span>. Los dos giros avanzan siempre el mismo ángulo: 1 se desliza por la recta mientras <span class="mate j"><i>j</i></span> da la vuelta al círculo.</p></div>
@@ -129,6 +134,7 @@
   <section class="paso" data-escena="dos">
     <h3>Una por la izquierda y su inversa por la derecha</h3>
     <p>El control de la derecha aplica la multiplicación inversa, <span class="mate">cos <i>β</i> − <span class="i">i</span> sen <i>β</i></span>.</p>
+    <div data-guia="dos"></div>
     <div class="control" data-var="dos1" data-min="0" data-max="180" data-etiqueta="Ángulo α, por la izquierda"></div>
     <div class="control" data-var="dos2" data-min="0" data-max="180" data-etiqueta="Ángulo β, inversa por la derecha"></div>
     <div class="mision" data-mision="sandwich"><p>Lleva <span class="mate j"><i>j</i></span> hasta <span class="mate k"><i>k</i></span> y deja el 1 en el centro.</p></div>
@@ -145,6 +151,7 @@
     <h3>El mismo vector, otros ejes</h3>
     <p>La matriz de actitud <span class="mate"><i>A</i>(<i>q</i>)</span> convierte componentes inerciales en componentes del cuerpo. No gira el vector: cambia los ejes con que lo describes.</p>
     <span class="mate-bloque"><i>v</i><sub>cuerpo</sub> = <i>A</i>(<i>q</i>) <i>v</i><sub>inercial</sub></span>
+    <div data-guia="sol"></div>
     <div class="control" data-var="sol" data-min="-180" data-max="180" data-etiqueta="Giro en torno a y"></div>
     <div class="mision" data-mision="panel"><p>Apunta la cara <span class="mate k">z′</span>, la de la cámara, directo al Sol.</p></div>
     <div class="hallazgo" hidden><p>El sensor lee <span class="mate">[0 0 1]</span>. El satélite giró +90° y el vector, visto desde él, giró −90°. Por eso <span class="mate"><i>A</i>(<i>q</i>)</span> es la <strong>traspuesta</strong> de la matriz que gira vectores con <span class="mate"><i>q v q</i><sup>−1</sup></span>.</p></div>
@@ -163,10 +170,97 @@
       </table></div>
       <p>Los cuatro valores son los mismos; cambia el lugar del escalar y el orden al multiplicar. El repositorio lo comprueba contra MATLAB.</p></div>
   </section>
+  <section class="leccion" id="l7">
+    <h2>7. Deducir la actitud</h2>
+    <p>Hasta ahora conocías <span class="mate"><i>q</i></span>. En vuelo nadie se lo dice al satélite: tiene que deducirlo de lo que ven sus sensores.</p>
+  </section>
+  <section class="paso" data-escena="unvector">
+    <h3>Una dirección no basta</h3>
+    <p>El sensor solar mide hacia dónde está el Sol, en los ejes del satélite. Cada actitud que propongas predice una lectura; la correcta tiene que coincidir con la real.</p>
+    <div class="mision" data-pregunta="familia"><p>¿Cuántas actitudes explican una sola lectura del Sol?</p>
+      <div class="opciones"><button type="button" data-pista="Mueve el control y mira si cambia la lectura.">Una</button><button type="button" data-pista="Mueve el control: hay más que esas.">Dos</button><button type="button" data-correcta>Infinitas</button></div></div>
+    <div data-guia="unvector"></div>
+    <div class="control" data-var="giroSol" data-min="0" data-max="360" data-etiqueta="Giro en torno al Sol"></div>
+    <div class="hallazgo" hidden><p>Una dirección son dos datos, y una actitud tiene tres grados de libertad. Falta el giro en torno a la dirección medida.</p></div>
+  </section>
+  <section class="paso" data-escena="dosvectores" data-estado='{"giroSol":60}'>
+    <h3>Dos direcciones la fijan</h3>
+    <p>Agrega el magnetómetro. La flecha clara es el campo magnético que predice el mapa de la órbita; la violeta, el que mide el satélite.</p>
+    <div data-guia="dosvectores"></div>
+    <div class="control" data-var="giroSol" data-min="0" data-max="360" data-etiqueta="Giro en torno al Sol"></div>
+    <div class="mision" data-mision="campo"><p>Encuentra la única actitud que explica las dos lecturas.</p></div>
+    <div class="hallazgo" hidden><p>Eso hace el algoritmo <strong>TRIAD</strong>: calza un vector y usa el otro para el giro que falta. Escrito como matriz, busca</p>
+      <span class="mate-bloque"><i>b</i><sub>1</sub> = <i>A</i>(<i>q</i>) <i>r</i><sub>1</sub>,&ensp; <i>b</i><sub>2</sub> = <i>A</i>(<i>q</i>) <i>r</i><sub>2</sub></span>
+      <p>Son cuatro datos para tres incógnitas, así que sobra uno. Con ruido, las dos ecuaciones ya no se cumplen a la vez.</p></div>
+  </section>
+
+  <section class="leccion" id="l8">
+    <h2>8. Los sensores se equivocan</h2>
+    <p>Una actitud estimada siempre viene con una duda. Lo importante es saber de qué tamaño es y hacia dónde apunta.</p>
+  </section>
+  <section class="paso" data-escena="nube">
+    <h3>La geometría también mete ruido</h3>
+    <p>Aquí se repite la medición 120 veces, con 2° de ruido en cada sensor. Los puntos muestran dónde quedan los ejes <span class="mate i">x′</span>, <span class="mate j">y′</span> y <span class="mate k">z′</span> cada vez.</p>
+    <div data-guia="nube"></div>
+    <div class="control" data-var="sep" data-min="5" data-max="175" data-etiqueta="Ángulo entre los dos vectores"></div>
+    <div class="mision" data-mision="alineados"><p>Sin empeorar los sensores, haz que el error típico pase de 15°.</p></div>
+    <div class="hallazgo" hidden><p>Si las dos direcciones casi coinciden, volvemos al caso de un solo vector: el giro en torno a ellas queda casi libre. Lo mismo pasa si son opuestas.</p><p>En órbita el campo magnético cambia de dirección, y hay momentos en que se acerca a la del Sol. Un buen estimador lo sabe y en ese tramo confía menos.</p></div>
+  </section>
+  <section class="paso" data-escena="mezcla" data-estado='{"sigP":1,"sigM":2}'>
+    <h3>¿Sirve un sensor malo?</h3>
+    <p>Un solo ángulo, dos opiniones independientes: una <span class="k">predicción</span> con incertidumbre de 1° y una <span class="i">medida</span> con 2°. Cada curva muestra qué tan probable cree que es cada valor.</p>
+    <div class="mision" data-pregunta="mejor"><p>Si las combinas bien, ¿cómo queda el resultado frente a la predicción sola?</p>
+      <div class="opciones"><button type="button" data-pista="Eso pasaría si las promediaras con el mismo peso.">Peor</button><button type="button" data-pista="Se parece, pero compara el ancho de las curvas azul y verde.">Igual</button><button type="button" data-correcta>Mejor</button></div></div>
+    <div class="control" data-var="medida" data-min="-6" data-max="6" data-paso="0.1" data-etiqueta="Lo que dice la medida"></div>
+    <div class="hallazgo" hidden><p>Baja de 1° a 0,89°. Un sensor malo también informa, siempre que pese lo justo. Por eso el satélite no apaga el magnetómetro cuando tiene uno mejor.</p></div>
+  </section>
+  <section class="paso" data-escena="mezcla">
+    <h3>A quién creerle</h3>
+    <p>El peso de la medida se llama <strong>ganancia de Kalman</strong>, <span class="mate"><i>K</i></span>. Con <span class="mate"><i>K</i> = 0</span> se ignora el sensor; con <span class="mate"><i>K</i> = 1</span> se le cree todo.</p>
+    <div data-guia="mezcla"></div>
+    <div class="control" data-var="sigP" data-min="0.5" data-max="4" data-paso="0.1" data-etiqueta="Incertidumbre de la predicción"></div>
+    <div class="control" data-var="sigM" data-min="0.5" data-max="4" data-paso="0.1" data-etiqueta="Incertidumbre de la medida"></div>
+    <div class="mision" data-mision="ochenta"><p>Haz que <span class="mate"><i>K</i></span> valga 0,8.</p></div>
+    <div class="hallazgo" hidden><p>Basta que la medida sea el doble de precisa. Las varianzas van al cuadrado:</p>
+      <span class="mate-bloque"><i>K</i> = <i>σ</i><sub>p</sub>² / (<i>σ</i><sub>p</sub>² + <i>σ</i><sub>m</sub>²)</span>
+      <p>No importa cuánto valen las incertidumbres, sino su razón. Un filtro que cree tener mejores sensores de los que tiene se equivoca sin notarlo.</p></div>
+  </section>
+
+  <section class="leccion" id="l9">
+    <h2>9. El filtro de Kalman, en un eje</h2>
+    <p>Falta el tiempo. Entre una medida y otra, el satélite avanza con el giróscopo, que se equivoca un poco siempre hacia el mismo lado: tiene un <strong>sesgo</strong>.</p>
+  </section>
+  <section class="paso" data-escena="filtro">
+    <h3>Predecir, medir, corregir</h3>
+    <p>La línea <span class="i">roja</span> es el error real, que en vuelo nadie conoce. La franja <span class="k">azul</span> es ±3σ, la duda que el filtro se atribuye. Cada punto es una medida del rastreador de estrellas. Lo que pasa de ±4° se dibuja en el borde.</p>
+    <div data-guia="filtro"></div>
+    <div class="control" data-var="cada" data-min="2" data-max="60" data-unidad=" s" data-etiqueta="Una medida cada"></div>
+    <div class="control" data-var="reloj" data-min="0" data-max="120" data-unidad=" s" data-etiqueta="Tiempo"></div>
+    <div class="mision" data-mision="ahorro"><p>El rastreador gasta energía. Mide lo menos posible sin que, en el segundo minuto, la franja pase de ±1,5°.</p></div>
+    <div class="hallazgo" hidden><p>Sirve hasta una medida cada 29 s. Con 30 s, el filtro llega al segundo minuto con una medida menos y todavía no conoce bien el sesgo.</p><p>Esta es una decisión real de diseño: precisión contra energía, resuelta con la franja y no con el error, que en vuelo no se ve.</p></div>
+  </section>
+  <section class="paso" data-escena="filtro" data-estado='{"cada":30}'>
+    <h3>Aprender lo que nadie mide</h3>
+    <p>Ningún sensor mide el sesgo del giróscopo. Aun así, el filtro termina conociéndolo.</p>
+    <div class="mision" data-pregunta="sesgo"><p>¿De dónde saca esa información?</p>
+      <div class="opciones"><button type="button" data-pista="La franja parte ancha justamente porque no viene dada.">Se la dan antes de volar</button><button type="button" data-correcta>De que la predicción falla siempre hacia el mismo lado</button><button type="button" data-pista="El rastreador solo entrega un ángulo.">El rastreador la mide</button></div></div>
+    <div class="control" data-var="reloj" data-min="0" data-max="120" data-unidad=" s" data-etiqueta="Tiempo"></div>
+    <div class="hallazgo" hidden><p>Mientras predice, el filtro anota que un sesgo desconocido produce un error de ángulo cada vez mayor. Cuando la medida revela el error, reparte la culpa entre los dos. Esa anotación es la covarianza cruzada de la matriz <span class="mate"><i>P</i></span>.</p></div>
+  </section>
+  <section class="paso" data-escena="sumar">
+    <h3>Corregir sin salirse de la esfera</h3>
+    <p>De vuelta a los cuaterniones. El filtro calculó una corrección y hay que aplicarla. Lo habitual en un filtro de Kalman es sumarla, pero <span class="mate"><i>q</i></span> vive en una esfera, que aquí se ve como un círculo.</p>
+    <div data-guia="sumar"></div>
+    <div class="control" data-var="corr" data-min="0" data-max="180" data-etiqueta="Corrección que se quiere aplicar"></div>
+    <div class="mision" data-mision="atajo"><p>¿Hasta qué corrección se puede sumar y normalizar con solo 1° de error?</p></div>
+    <div class="hallazgo" hidden><p>Hasta unos 35°. Las correcciones normales son de centésimas de grado, así que el atajo es excelente. El filtro <strong>multiplicativo</strong> (MEKF) se apoya en eso: estima tres ángulos pequeños y los incorpora multiplicando.</p>
+      <span class="mate-bloque"><i>q̂</i> ← <i>δq</i>(<i>δϑ</i>) ⊗ <i>q̂</i></span>
+      <p>Así la covarianza es de 3 × 3, sin una cuarta componente que no puede variar por su cuenta. Lo verás completo, con tres ejes y sensores reales, en la página de Estimación.</p></div>
+  </section>
   <section class="paso" data-escena="sol">
     <h3>Ahora, con masa y motores</h3>
     <p>Un satélite no salta de una actitud a otra: tiene inercia, ruedas con límites y perturbaciones. En el laboratorio resolverás esas ecuaciones y verás en qué bloque de Simulink vive cada una.</p>
-    <div class="acciones"><a class="boton lleno" href="laboratorio.html">Abrir el laboratorio</a><a class="boton" href="estimacion.html">Ver cómo estima su actitud</a></div>
+    <div class="acciones"><a class="boton lleno" href="laboratorio.html">Abrir el laboratorio</a><a class="boton" href="estimacion.html">Ver el filtro completo</a></div>
     <p><small>Método inspirado en <a href="https://eater.net/quaternions">Visualizing quaternions</a>, de Grant Sanderson y Ben Eater. Textos, código y escenas son originales de este proyecto.</small></p>
   </section>
 </div>

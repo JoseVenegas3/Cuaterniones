@@ -1,8 +1,13 @@
 import { conjugado, desdeEjeAngulo, estereografica, hamilton, matrizActitud, matvec } from './nucleo/cuaternion.js';
+import { enEsfera, enPlano, enRecta } from './nucleo/rayo.js';
 import { COLOR, T, Visor } from './escena3d.js';
+import { escenasEstimacion } from './escenas-estimacion.js';
+import { Guia } from './guia.js';
+import { guiones, misiones } from './guiones.js';
 import { cuaternionHTML, GRADO, num, vec } from './formato.js';
 
-const S = { theta: 40, azimut: 30, elevacion: 50, z: 35, sombra: 60, colat: 50, lon: 30, vuelco: 0, alfa: 40, izq: 0, der: 0, dos1: 0, dos2: 0, sol: 0 };
+const S = { theta: 40, azimut: 30, elevacion: 50, z: 35, sombra: 60, colat: 50, lon: 30, vuelco: 0, alfa: 40, izq: 0, der: 0, dos1: 0, dos2: 0, sol: 0,
+  giroSol: 60, sep: 90, sigP: 1, sigM: 2, medida: 3, cada: 8, reloj: 120, corr: 60 };
 const eje = () => {
   const a = S.azimut * GRADO, e = S.elevacion * GRADO;
   return [Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a), Math.sin(e)];
@@ -24,6 +29,16 @@ function proyectar(n, f, limite = 9) {
   if (tramos.length > 1 && tramos[0].length && tramos.at(-1).length) tramos[0] = [...tramos.pop(), ...tramos[0]];
   return tramos.sort((a, b) => b.length - a.length)[0];
 }
+const acotar = (x, a, b) => Math.max(a, Math.min(b, x));
+const vuelta = (rad) => ((Math.round(rad / GRADO) % 360) + 360) % 360;
+/** Punto arrastrable: f(rayo, asa) devuelve los controles nuevos, o nada si el rayo no sirve. */
+const asa = (g, pos, f) => visor.asa(g, pos, (rayo, a) => { const n = f(rayo, a); if (n) { Object.assign(S, n); tocar(); } });
+/** Sobre una esfera, sin saltar de la cara visible a la oculta al tomar el punto. */
+function tocarEsfera(rayo, a, radio) {
+  const p = a.pos();
+  return enEsfera(rayo, radio, p[0] * rayo.d[0] + p[1] * rayo.d[1] + p[2] * rayo.d[2] > 0.02 * radio);
+}
+const haciaAngulos = ([x, y, z], previo) => ({ azimut: Math.hypot(x, y) < 0.02 ? previo : vuelta(Math.atan2(y, x)), elevacion: Math.round(Math.asin(acotar(z, -1, 1)) / GRADO) });
 const grupo = () => { const g = new T.Group(); g.visible = false; visor.escena.add(g); return g; };
 const malla = (g, geo, color, opacidad) => { const m = new T.Mesh(geo, new T.MeshStandardMaterial({ color, transparent: true, opacity: opacidad, side: T.DoubleSide, depthWrite: false })); g.add(m); return m; };
 
@@ -37,6 +52,8 @@ function escenaSatelite({ conSol }) {
   const flechaEje = visor.flecha(g, COLOR.w, 0.03), rotEje = visor.rotulo(g, 'e', [0, 0, 0], 'r');
   let sol, rotSol;
   if (conSol) { sol = visor.flecha(g, COLOR.tinta, 0.035); rotSol = visor.rotulo(g, 'Sol', [0, 0, 0]); sol.apuntar([2.05, 0, 0]); rotSol.pos = [2.2, 0, 0.28]; }
+  if (conSol) asa(g, () => [1.55 * Math.sin(S.sol * GRADO), 0, 1.55 * Math.cos(S.sol * GRADO)], (r) => { const p = enPlano(r, [0, 1, 0]); return p && { sol: Math.round(Math.atan2(p[0], p[2]) / GRADO) }; });
+  else asa(g, () => eje().map((x) => 2.05 * x), (r, a) => haciaAngulos(tocarEsfera(r, a, 2.05), S.azimut));
   return {
     g, camara: conSol ? [2.9, -7.2, 2.9] : [4.6, -5, 3],
     pintar() {
@@ -68,6 +85,11 @@ function escenaCirculo(conSombra) {
   visor.bola(g, COLOR.tinta, 0.035).position.set(-1, 0, 0);
   const malla2 = conSombra ? null : [visor.linea(g, COLOR.x, 2, 0.6), visor.linea(g, COLOR.z, 2, 0.6)];
   s.visible = conSombra;
+  asa(g, () => [Math.cos(S[v] * GRADO), Math.sin(S[v] * GRADO), 0], (r) => {
+    const q = enPlano(r, [0, 0, 1]); if (!q) return null;
+    const a = Math.atan2(q[1], q[0]);
+    return { [v]: conSombra ? (a < 0 ? (q[0] > 0 ? 0 : 180) : Math.round(a / GRADO)) : vuelta(a) };
+  });
   return {
     g, camara: [0, 0, 7.2], plana: true,
     pintar() {
@@ -101,6 +123,16 @@ function escenaEsfera(conVuelco) {
   const curvas = [[COLOR.y, 90], [COLOR.gris, 45], [COLOR.gris, 135]].map(([c, col]) => ({ col: col * GRADO, arriba: visor.linea(g, c, 3), abajo: visor.linea(g, c, 3) }));
   // Aquí (x, y, z) = (i, j, parte real): la misma fórmula que en S³, con una dimensión menos.
   const sombra = ([x, y, z]) => (1 + z < 1e-4 ? null : [x / (1 + z), y / (1 + z), 0]);
+  const uno = visor.bola(g, COLOR.w, 0.06); uno.visible = conVuelco;
+  if (conVuelco) asa(g, () => [Math.sin(S.vuelco * GRADO), 0, Math.cos(S.vuelco * GRADO)], (r) => {
+    const q = enPlano(r, [0, 1, 0]); if (!q) return null;
+    const a = Math.atan2(q[0], q[2]) / GRADO;
+    return { vuelco: a < -90 ? 180 : Math.round(Math.max(0, a)) };
+  });
+  else asa(g, () => { const c = S.colat * GRADO, l = S.lon * GRADO; return [Math.sin(c) * Math.cos(l), Math.sin(c) * Math.sin(l), Math.cos(c)]; }, (r, a) => {
+    const n = haciaAngulos(tocarEsfera(r, a, 1), S.lon);
+    return { colat: Math.min(179, 90 - n.elevacion), lon: n.azimut };
+  });
   return {
     g, camara: conVuelco ? [3.6, -6.4, 4.4] : [4, -5.4, 3],
     pintar() {
@@ -112,6 +144,7 @@ function escenaEsfera(conVuelco) {
         // Se parte de t = 0, el punto que primero llega a −1, para cortar ahí la sombra.
         k.abajo.poner(muestras(512, (t) => { const q = sombra(f(t * 2 * Math.PI + 1e-3)); return q && Math.hypot(...q) < 12 ? q : null; }));
       }
+      if (conVuelco) uno.position.set(sb, 0, cb);
       const mostrar = !conVuelco;
       p.visible = s.visible = rayo.visible = mostrar;
       if (mostrar) {
@@ -143,6 +176,26 @@ function escenaHiper(modo) {
   const bolas = { uno: visor.bola(g, COLOR.w, 0.075), i: visor.bola(g, COLOR.x, 0.06), j: visor.bola(g, COLOR.y, 0.075), k: visor.bola(g, COLOR.z, 0.06) };
   const marcas = Array.from({ length: 12 }, () => visor.bola(g, COLOR.tinta, 0.025));
   const rumbo = visor.flecha(g, COLOR.w, 0.018);
+  const bola = (n) => () => (bolas[n].visible ? bolas[n].position.toArray() : null);
+  if (modo === 'punto') asa(g, bola('uno'), (r) => {
+    // Se mueve en el plano que mira de frente a la cámara; de ahí salen distancia y dirección.
+    const p = enPlano(r, visor.camara.getWorldDirection(new T.Vector3()).toArray(), bolas.uno.position.toArray());
+    if (!p) return null;
+    const n = Math.hypot(...p), alfa = Math.round((2 * Math.atan(n)) / GRADO);
+    return n < 0.03 ? { alfa } : { alfa, ...haciaAngulos(p.map((x) => x / n), S.azimut) };
+  });
+  else {
+    // La recta da a − b y el círculo da a + b; con una sola mano, la otra vale cero.
+    const cambiar = { izq: (x) => ({ izq: x }), der: (x, enCirculo) => ({ der: enCirculo ? (360 - x) % 360 : x }),
+      dos: (x, enCirculo) => {
+        const c = x > 180 ? x - 360 : x, s0 = S.dos1 + S.dos2, d0 = S.dos1 - S.dos2;
+        // El círculo da la vuelta completa: se elige la vuelta más cercana a la actual.
+        const s1 = enCirculo ? acotar(s0 + ((((x - s0) % 360) + 540) % 360) - 180, 0, 360) : s0, d1 = enCirculo ? d0 : c;
+        return { dos1: acotar(Math.round((s1 + d1) / 2), 0, 180), dos2: acotar(Math.round((s1 - d1) / 2), 0, 180) };
+      } }[modo];
+    asa(g, bola('uno'), (r) => { const x = enRecta(r, I); return x === null ? null : cambiar(vuelta(2 * Math.atan(x)), false); });
+    asa(g, bola('j'), (r) => { const p = enPlano(r, I); return p && cambiar(vuelta(Math.atan2(p[2], p[1])), true); });
+  }
   return {
     g, camara: [3.7, -3.9, 2.6],
     pintar() {
@@ -178,22 +231,10 @@ const escenas = {
   circulo: escenaCirculo(false), sombra: escenaCirculo(true),
   esfera: escenaEsfera(false), vuelco: escenaEsfera(true),
   punto: escenaHiper('punto'), izq: escenaHiper('izq'), der: escenaHiper('der'), dos: escenaHiper('dos'),
+  ...escenasEstimacion({ S, visor, grupo, asa, escribir }),
 };
 
 // ---- Misiones ---------------------------------------------------------------
-const cerca = (a, b, tol = 1.5) => Math.abs(a - b) <= tol;
-const misiones = {
-  medio: { ok: () => cerca(S.theta, 180) && S.elevacion >= 88, resolver: { theta: 180, elevacion: 90 } },
-  menosuno: { ok: () => cerca(S.theta, 360), resolver: { theta: 360 } },
-  girar: { ok: () => cerca(S.z, 90), resolver: { z: 90 } },
-  lejos: { ok: () => S.sombra > 152 && S.sombra < 180, resolver: { sombra: 156 } },
-  ecuador: { ok: () => cerca(S.colat, 90, 1), resolver: { colat: 90 } },
-  recta: { ok: () => cerca(S.vuelco, 90, 1), resolver: { vuelco: 90 } },
-  superficie: { ok: () => cerca(S.alfa, 90, 1), resolver: { alfa: 90 } },
-  jk: { ok: () => cerca(S.izq, 90), resolver: { izq: 90 } },
-  sandwich: { ok: () => cerca(S.dos1, S.dos2, 1) && cerca(S.dos1, 45, 2), resolver: { dos1: 45, dos2: 45 } },
-  panel: { ok: () => cerca(((S.sol % 360) + 360) % 360, 90, 2), resolver: { sol: 90 } },
-};
 let hechas;
 try { hechas = new Set(JSON.parse(localStorage.getItem('misiones') ?? '[]')); } catch { hechas = new Set(); }
 // Avance: cada lección agrupa los pasos que la siguen hasta la próxima.
@@ -230,7 +271,7 @@ for (const caja of document.querySelectorAll('.mision')) {
   if (id) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'respuesta'; b.textContent = 'Muéstrame la respuesta';
-    b.onclick = () => { Object.assign(S, misiones[id].resolver); usar(caja); };
+    b.onclick = () => { guia.cerrar(); activar(caja.closest('.paso')); Object.assign(S, misiones[id].resolver); actualizar(); };
     caja.append(estado, b);
     if (hechas.has(id)) completar(caja, id, 'Ya resolviste esta misión.');
   } else {
@@ -248,25 +289,39 @@ for (const caja of document.querySelectorAll('.mision')) {
 
 // ---- Controles --------------------------------------------------------------
 for (const c of document.querySelectorAll('.control[data-var]')) {
-  const { var: v, min, max, unidad = '°', etiqueta } = c.dataset;
-  c.innerHTML = `<span>${etiqueta}</span><output></output><input type="range" min="${min}" max="${max}" step="1" aria-label="${etiqueta.replace(/<[^>]+>/g, '')}">`;
+  const { var: v, min, max, unidad = '°', etiqueta, paso = 1 } = c.dataset, dec = paso < 1 ? 1 : 0;
+  c.innerHTML = `<span>${etiqueta}</span><output></output><input type="range" min="${min}" max="${max}" step="${paso}" aria-label="${etiqueta.replace(/<[^>]+>/g, '')}">`;
   const input = c.querySelector('input');
-  input.oninput = () => { S[v] = input.valueAsNumber; usar(c); };
-  c.refrescar = () => { input.value = S[v]; c.querySelector('output').textContent = num(S[v], 0) + unidad; };
+  input.oninput = () => { S[v] = input.valueAsNumber; tocar(c); };
+  c.refrescar = () => { input.value = S[v]; c.querySelector('output').textContent = num(S[v], dec) + unidad; };
 }
 const controles = [...document.querySelectorAll('.control[data-var]')];
 
 let actual, pasoActual;
+const guia = new Guia(document.querySelector('.visor'), { S, alPintar: actualizar, alCerrar: () => { actualizar(); elegir(); } });
+for (const p of document.querySelectorAll('[data-guia]')) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'boton ver-guia'; b.textContent = 'Ver la explicación paso a paso';
+  b.onclick = () => { activar(p.closest('.paso')); guia.abrir(guiones[p.dataset.guia], b); };
+  p.append(b);
+}
+/** El lector movió un control o un punto de la escena: la explicación se detiene y le deja el turno. */
+function tocar(elemento) {
+  guia.interrumpir();
+  if (elemento) { const { var: v } = elemento.dataset, nuevo = S[v]; usar(elemento); if (S[v] !== nuevo) { S[v] = nuevo; actualizar(); } } else actualizar();
+}
 function actualizar() {
   controles.forEach((c) => c.refrescar());
   actual?.pintar();
   visor.pedir();
   const caja = pasoActual?.querySelector('.mision[data-mision]:not(.lista)');
-  if (caja && misiones[caja.dataset.mision].ok()) completar(caja, caja.dataset.mision, 'Lo lograste.');
+  if (caja && !guia.andando && misiones[caja.dataset.mision].ok(S)) completar(caja, caja.dataset.mision, 'Lo lograste.');
 }
 function activar(paso) {
   if (paso === pasoActual) return;
   pasoActual = paso;
+  guia.cerrar(true);
+  if (paso.dataset.estado) Object.assign(S, JSON.parse(paso.dataset.estado)); // pasos que comparten controles
   const nueva = escenas[paso.dataset.escena];
   if (nueva !== actual) {
     if (actual) actual.g.visible = false;
@@ -290,6 +345,10 @@ const pasos = [...document.querySelectorAll('[data-escena]')];
 let agendado = false;
 function elegir() {
   agendado = false;
+  if (guia.abierta) { // mientras se vea su paso, desplazarse no la corta
+    const r = pasoActual.getBoundingClientRect();
+    if (r.bottom > innerHeight * 0.1 && r.top < innerHeight * 0.95) return;
+  }
   // Activo: el último paso cuyo inicio ya pasó la línea de lectura.
   const angosta = matchMedia('(max-width: 860px)').matches;
   const linea = innerHeight * (angosta ? 0.72 : 0.55);
